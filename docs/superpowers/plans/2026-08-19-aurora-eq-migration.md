@@ -50,7 +50,7 @@ against the current repository state.
 - Consumes: the approved spec and the current partial migration.
 - Produces: a consistent identity/version/release configuration for later tests.
 
-- [ ] **Step 1: Scan for template identity and unsupported Auto Click remnants**
+- [x] **Step 1: Scan for template identity and unsupported Auto Click remnants**
 
 Run:
 
@@ -64,7 +64,7 @@ Expected: all application references are Aurora EQ references; no Auto Click
 service/overlay implementation remains in the app; any generic template
 references are limited to historical/design documentation.
 
-- [ ] **Step 2: Verify the exact Gradle identity and version values**
+- [x] **Step 2: Verify the exact Gradle identity and version values**
 
 Confirm these declarations exist:
 
@@ -88,14 +88,14 @@ version = 1.0.0
 If any value differs, update only the affected declaration and preserve the
 existing debug suffix and release signing behavior.
 
-- [ ] **Step 3: Verify manifest/provider identity**
+- [x] **Step 3: Verify manifest/provider identity**
 
 Confirm `app/src/main/AndroidManifest.xml` uses `.EqApplication`, `.MainActivity`,
 `.service.GlobalEqService`, and the provider authority
 `com.auroraeq.app.fileprovider`. Confirm `app/src/main/res/xml/file_paths.xml`
 exposes only the intended `logs/` and `exports/` paths.
 
-- [ ] **Step 4: Run the configuration-only Gradle check**
+- [x] **Step 4: Run the configuration-only Gradle check**
 
 Run:
 
@@ -107,7 +107,7 @@ source .bin/env.sh
 Expected: Gradle evaluates successfully without release-signing errors for a
 non-release task.
 
-- [ ] **Step 5: Commit the audit/configuration result**
+- [x] **Step 5: Commit the audit/configuration result**
 
 If changes were required:
 
@@ -134,7 +134,7 @@ handoff and do not create an empty commit.
   `buildReleasePageIntent(url: String): Intent` and
   `buildLogShareIntent(uri: Uri): Intent`.
 
-- [ ] **Step 1: Write failing intent-builder tests**
+- [x] **Step 1: Write failing intent-builder tests**
 
 Create focused JVM tests with assertions equivalent to:
 
@@ -168,7 +168,7 @@ Use the repository's existing Android/JVM test conventions if the test
 environment requires an explicit `@Config` or Android parcelable compatibility
 helper.
 
-- [ ] **Step 2: Run the focused tests to confirm the missing interface**
+- [x] **Step 2: Run the focused tests to confirm the missing interface**
 
 Run:
 
@@ -180,7 +180,7 @@ source .bin/env.sh
 Expected: FAIL because the builders do not exist yet, or because the current
 implementation does not expose the required contract.
 
-- [ ] **Step 3: Implement the minimal builders**
+- [x] **Step 3: Implement the minimal builders**
 
 Add the smallest pure functions needed:
 
@@ -198,7 +198,7 @@ fun buildLogShareIntent(uri: Uri): Intent =
 
 Do not put context access, Toasts, or file lookup into this utility.
 
-- [ ] **Step 4: Route Settings through the builders**
+- [x] **Step 4: Route Settings through the builders**
 
 In `SettingsScreen.kt`:
 
@@ -211,7 +211,7 @@ In `SettingsScreen.kt`:
 - Preserve the existing no-log Toast and `Intent.createChooser(...)`.
 - Preserve the exact Aurora EQ `FileProvider` authority.
 
-- [ ] **Step 5: Run the focused tests again**
+- [x] **Step 5: Run the focused tests again**
 
 Run:
 
@@ -222,7 +222,7 @@ source .bin/env.sh
 
 Expected: PASS.
 
-- [ ] **Step 6: Commit the support-flow seam**
+- [x] **Step 6: Commit the support-flow seam**
 
 ```bash
 git add app/src/main/java/com/auroraeq/app/util/SupportIntents.kt \
@@ -245,7 +245,7 @@ git commit -m "feat: verify Aurora EQ support intents"
 - Produces: a bounded app-private log file shareable through the Settings
   share intent without exposing unrelated app-private files.
 
-- [ ] **Step 1: Write tests for initialization and privacy boundaries**
+- [x] **Step 1: Write tests for initialization and privacy boundaries**
 
 Add tests that verify:
 
@@ -263,7 +263,7 @@ existing test strategy; do not add a production reset API solely for tests.
 If the singleton prevents reliable isolation, make the smallest package-visible
 test seam and document why it is needed.
 
-- [ ] **Step 2: Run the new log tests before implementation changes**
+- [x] **Step 2: Run the new log tests before implementation changes**
 
 Run:
 
@@ -275,7 +275,7 @@ source .bin/env.sh
 Expected: PASS if the current implementation already satisfies the contract;
 otherwise FAIL at the first unmet assertion.
 
-- [ ] **Step 3: Fix only demonstrated log gaps**
+- [x] **Step 3: Fix only demonstrated log gaps**
 
 If a test fails, preserve these invariants while fixing it:
 
@@ -286,7 +286,7 @@ If a test fails, preserve these invariants while fixing it:
   handler.
 - No system logcat collection is introduced.
 
-- [ ] **Step 4: Run the full JVM test suite**
+- [x] **Step 4: Run the full JVM test suite**
 
 Run:
 
@@ -297,7 +297,7 @@ source .bin/env.sh
 
 Expected: PASS for all existing Aurora EQ tests plus the new log/export tests.
 
-- [ ] **Step 5: Commit only if log code/tests changed**
+- [x] **Step 5: Commit only if log code/tests changed**
 
 ```bash
 git add app/src/main/java/com/auroraeq/app/util/AppLog.kt \
@@ -321,7 +321,7 @@ git commit -m "test: verify Aurora EQ app log export boundary"
 - Produces: documentation that accurately describes Aurora EQ 1.0.0 and its
   manual update/share behavior.
 
-- [ ] **Step 1: Scan documentation for stale template claims**
+- [x] **Step 1: Scan documentation for stale template claims**
 
 Run:
 
@@ -334,7 +334,7 @@ rg -n -i \
 Remove or correct only stale claims. Keep the documented privacy boundary and
 manual APK installation flow.
 
-- [ ] **Step 2: Build the debug artifact**
+- [x] **Step 2: Build the debug artifact**
 
 Run:
 
@@ -346,7 +346,7 @@ source .bin/env.sh
 Expected: successful build with an Aurora EQ debug APK under
 `app/build/outputs/apk/debug/`.
 
-- [ ] **Step 3: Verify package and version metadata**
+- [x] **Step 3: Verify package and version metadata**
 
 Run:
 
@@ -365,7 +365,7 @@ com.auroraeq.app.debug
 If `apkanalyzer` is unavailable, use the Android SDK's equivalent package
 inspection command and record the exact command/output used.
 
-- [ ] **Step 4: Run formatting and final tests**
+- [x] **Step 4: Run formatting and final tests**
 
 Run:
 
@@ -376,7 +376,7 @@ source .bin/env.sh
 
 Expected: formatting and all JVM tests pass.
 
-- [ ] **Step 5: Commit documentation and final migration state**
+- [x] **Step 5: Commit documentation and final migration state**
 
 ```bash
 git add README.md docs/README.md docs/releasing.md replit.md
@@ -387,17 +387,17 @@ If no documentation changed, do not create an empty commit.
 
 ## Final completion checklist
 
-- [ ] `com.auroraeq.app` is the release identity and
+- [x] `com.auroraeq.app` is the release identity and
   `com.auroraeq.app.debug` is the debug identity.
-- [ ] Version is exactly `1.0.0`.
-- [ ] No Auto Click accessibility/overlay behavior was restored.
-- [ ] Check for updates opens the configured releases page and fails with a
+- [x] Version is exactly `1.0.0`.
+- [x] No Auto Click accessibility/overlay behavior was restored.
+- [x] Check for updates opens the configured releases page and fails with a
   user-facing Toast when no handler exists.
-- [ ] Export log opens a chooser with a `text/plain` read-only content URI.
-- [ ] No-log export shows a user-facing Toast.
-- [ ] Log storage remains local, bounded, and limited to app-owned events.
-- [ ] `:app:testDebugUnitTest` passes.
-- [ ] `:app:assembleDebug` passes.
-- [ ] `:app:spotlessCheck` passes.
-- [ ] The generated APK reports package `com.auroraeq.app.debug` and version
+- [x] Export log opens a chooser with a `text/plain` read-only content URI.
+- [x] No-log export shows a user-facing Toast.
+- [x] Log storage remains local, bounded, and limited to app-owned events.
+- [x] `:app:testDebugUnitTest` passes.
+- [x] `:app:assembleDebug` passes.
+- [x] `:app:spotlessCheck` passes.
+- [x] The generated APK reports package `com.auroraeq.app.debug` and version
   `1.0.0`.
