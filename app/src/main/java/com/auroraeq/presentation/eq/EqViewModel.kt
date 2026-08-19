@@ -32,8 +32,7 @@ private const val VOLUME_CHANGED_ACTION = "android.media.VOLUME_CHANGED_ACTION"
 /**
  * Converts a UI percent (0..100) into the nearest `AudioManager` `STREAM_MUSIC` index (0..[max]) —
  * pulled out as a pure function so the mapping that `VolumeScreen`'s `100f / volume.max` nudge step
- * relies on can be unit-tested directly, without mocking `AudioManager`. See
- * `.agents/plans/volume-step-mapping-test.md`.
+ * relies on can be unit-tested directly, without mocking `AudioManager`.
  */
 internal fun volumeIndexForPercent(percent: Float, max: Int): Int =
     (percent / 100f * max).roundToInt().coerceIn(0, max)
@@ -60,7 +59,7 @@ class EqViewModel(application: Application) : AndroidViewModel(application) {
 
     fun deletePreset(id: String) = repository.deletePreset(id)
 
-    // Preset import/export (see .agents/plans/preset-import-export.md) —
+    // Preset import/export —
     // the JSON itself is produced/consumed here, but writing/reading a file
     // or Uri stays in PresetsScreen since only it has an Activity/Context
     // for FileProvider/SAF calls.
@@ -88,8 +87,7 @@ class EqViewModel(application: Application) : AndroidViewModel(application) {
     /**
      * Same fix as `EqRepository.engineApplyThrottler` — the Volume screen's slider fires on every
      * pointer-move event too, and without this it calls into `AudioManager.setStreamVolume` (a live
-     * Binder call to audioserver) at the same uncapped rate. See
-     * .agents/plans/slider-drag-throttling.md.
+     * Binder call to audioserver) at the same uncapped rate.
      */
     private val volumeThrottler = FrameThrottler()
 

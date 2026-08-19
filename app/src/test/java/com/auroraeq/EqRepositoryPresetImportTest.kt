@@ -15,11 +15,10 @@ import org.robolectric.annotation.Config
 private const val PREFS_NAME = "aurora_eq_prefs"
 
 /**
- * Covers [EqRepository.importPresets]'s de-dupe rule (see .agents/plans/preset-import-export.md):
- * an imported preset never silently overwrites an existing one, even when the JSON reuses an id or
- * name a current preset already has. Uses a real (Robolectric-simulated) `Context` the same way
- * `ErrorToastRobolectricTest` does, since [EqRepository] requires real [ChainStore]/[PresetStore]
- * instances.
+ * Covers [EqRepository.importPresets]'s de-dupe rule: an imported preset never silently overwrites
+ * an existing one, even when the JSON reuses an id or name a current preset already has. Uses a
+ * real (Robolectric-simulated) `Context` the same way `ErrorToastRobolectricTest` does, since
+ * [EqRepository] requires real [ChainStore]/[PresetStore] instances.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])

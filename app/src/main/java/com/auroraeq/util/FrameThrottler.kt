@@ -25,8 +25,7 @@ private const val DEFAULT_INTERVAL_MS = 16L
  *
  * Existed to fix `EqRepository.updateChain` reapplying the entire 31-band x 2-channel signal chain
  * to `DynamicsProcessing`/`Virtualizer` (and rewriting the full chain state to `SharedPreferences`)
- * on every single pointer-move event of every slider drag in the app — see
- * `.agents/plans/slider-drag-throttling.md`.
+ * on every single pointer-move event of every slider drag in the app.
  *
  * All calls must come from the same thread — this app only ever drives slider drags from the main
  * thread, and [Handler] delivers callbacks on [Looper.getMainLooper]; there is no internal

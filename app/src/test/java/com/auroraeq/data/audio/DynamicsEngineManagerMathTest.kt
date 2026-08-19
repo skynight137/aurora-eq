@@ -12,8 +12,7 @@ import org.junit.Test
  * HPF/LPF/shelf gain-contour approximations described to users on the Settings screen as "not a
  * true filter". These are the most novel, least-standard math in the app, and previously had zero
  * coverage even though they're pure functions with no Android/native dependency — a regression here
- * would silently change the audible EQ curve with no test failure to catch it. See
- * .agents/plans/filter-shelf-math-tests.md.
+ * would silently change the audible EQ curve with no test failure to catch it.
  */
 class DynamicsEngineManagerMathTest {
 

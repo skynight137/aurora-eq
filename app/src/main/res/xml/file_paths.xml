@@ -4,8 +4,7 @@
     in AndroidManifest.xml — nothing else under app-private storage is
     shared:
      - logs/    — app/src/main/java/com/auroraeq/app/util/AppLog.kt
-    - exports/ — per-preset "Share" files written by PresetsScreen.kt
-                 (see .agents/plans/preset-import-export.md); "Export all"
+    - exports/ — per-preset "Share" files written by PresetsScreen.kt; "Export all"
                  goes through Storage Access Framework instead, so it never
                  touches this directory.
 -->

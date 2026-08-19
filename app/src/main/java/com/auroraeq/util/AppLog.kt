@@ -11,9 +11,8 @@ import java.util.Locale
 
 /**
  * Local file-based app log — not Crashlytics (explicitly deferred until/if this ships to Play
- * Store, see `.agents/plans/app-logging-and-export.md`). Captures both normal and error entries to
- * a rotating file in app-private storage, plus any uncaught crash, so a user can export/share it
- * after the fact (Settings screen).
+ * Store). Captures both normal and error entries to a rotating file in app-private storage, plus
+ * any uncaught crash, so a user can export/share it after the fact (Settings screen).
  *
  * Wired in *alongside* the existing `android.util.Log` calls and `EqRepository.errorEvents` Toast
  * path, not instead of either — Toasts stay exactly as they are today (rare/one-shot user-facing

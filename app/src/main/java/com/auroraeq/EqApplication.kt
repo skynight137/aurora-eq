@@ -41,8 +41,7 @@ class EqApplication : Application() {
         presetStore = PresetStore(this)
         eqRepository = EqRepository(chainStore, presetStore)
 
-        // Global processing is no longer a toggle — it's the only mode (see
-        // .agents/plans/aurora-eq-v2-refactor-prompt.md section 2). Start the
+        // Global processing is no longer a toggle — it's the only mode. Start the
         // foreground service unconditionally so the effect chain attaches to
         // session 0 as soon as the app process is created.
         startForegroundService(Intent(this, GlobalEqService::class.java))
