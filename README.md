@@ -34,8 +34,10 @@ uses the platform Virtualizer where available.
 
 ## Permissions and privacy
 
-Aurora EQ uses audio, vibration, notification, and foreground-service
-permissions for its audio processing service. It does not request an
+Aurora EQ uses the `MODIFY_AUDIO_SETTINGS` audio permission, vibration,
+notification, and foreground-service permissions for its audio processing
+service. The audio permission is required for Android to create the platform
+effects used by the processing chain. It does not request an
 Accessibility Service and does not read screen text or collect personal data.
 
 Preset JSON files exported through Android's file picker contain audio-stage
