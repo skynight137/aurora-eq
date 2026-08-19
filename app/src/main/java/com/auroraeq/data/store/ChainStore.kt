@@ -101,101 +101,104 @@ internal fun chainStateToJson(chain: SignalChainState): JSONObject =
  */
 internal fun parseChainStateJson(raw: String, onError: (String) -> Unit = {}): SignalChainState =
     runCatching {
-        val obj = JSONObject(raw)
-        SignalChainState(
-            preamp =
-                PreampState(
-                    enabled = obj.optBoolean("preampEnabled", true),
-                    gainDb =
-                        obj.optDouble("preampGainDb", 0.0)
-                            .toFloat()
-                            .coerceIn(EqLimits.PREAMP_GAIN_DB),
-                ),
-            hpf =
-                readFilter(
-                    obj.optJSONObject("hpf"),
-                    defaultCutoff = 20f,
-                    range = EqLimits.HPF_CUTOFF_HZ,
-                ),
-            subShelf =
-                readShelf(
-                    obj.optJSONObject("subShelf"),
-                    defaultFreq = 120f,
-                    freqRange = EqLimits.SUB_SHELF_FREQ_HZ,
-                ),
-            eq =
-                EqState(
-                    enabled = obj.optBoolean("eqEnabled", true),
-                    linked = obj.optBoolean("eqLinked", true),
-                    left = EqChannelState(readBandArray(obj.optJSONArray("eqLeft"))),
-                    right = EqChannelState(readBandArray(obj.optJSONArray("eqRight"))),
-                ),
-            airShelf =
-                readShelf(
-                    obj.optJSONObject("airShelf"),
-                    defaultFreq = 8000f,
-                    freqRange = EqLimits.AIR_SHELF_FREQ_HZ,
-                ),
-            lpf =
-                readFilter(
-                    obj.optJSONObject("lpf"),
-                    defaultCutoff = 20000f,
-                    range = EqLimits.LPF_CUTOFF_HZ,
-                ),
-            compressor =
-                CompressorState(
-                    enabled = obj.optBoolean("compEnabled", false),
-                    thresholdDb =
-                        obj.optDouble("compThreshold", -24.0)
-                            .toFloat()
-                            .coerceIn(EqLimits.COMPRESSOR_THRESHOLD_DB),
-                    ratio =
-                        obj.optDouble("compRatio", 2.0)
-                            .toFloat()
-                            .coerceIn(EqLimits.COMPRESSOR_RATIO),
-                    attackMs =
-                        obj.optDouble("compAttack", 10.0)
-                            .toFloat()
-                            .coerceIn(EqLimits.COMPRESSOR_ATTACK_MS),
-                    releaseMs =
-                        obj.optDouble("compRelease", 100.0)
-                            .toFloat()
-                            .coerceIn(EqLimits.COMPRESSOR_RELEASE_MS),
-                ),
-            limiter =
-                LimiterState(
-                    enabled = obj.optBoolean("limEnabled", true),
-                    ceilingDb =
-                        obj.optDouble("limCeiling", -1.0)
-                            .toFloat()
-                            .coerceIn(EqLimits.LIMITER_CEILING_DB),
-                    attackMs =
-                        obj.optDouble("limAttack", 1.0)
-                            .toFloat()
-                            .coerceIn(EqLimits.LIMITER_ATTACK_MS),
-                    releaseMs =
-                        obj.optDouble("limRelease", 60.0)
-                            .toFloat()
-                            .coerceIn(EqLimits.LIMITER_RELEASE_MS),
-                ),
-            outputGain =
-                OutputGainState(
-                    enabled = obj.optBoolean("outGainEnabled", true),
-                    gainDb =
-                        obj.optDouble("outGainDb", 0.0).toFloat().coerceIn(EqLimits.OUTPUT_GAIN_DB),
-                ),
-            spatial =
-                SpatialState(
-                    enabled = obj.optBoolean("spatialEnabled", false),
-                    strength = obj.optInt("spatialStrength", 0).coerceIn(EqLimits.SPATIAL_STRENGTH),
-                ),
-        )
-    }
-    .onFailure {
-        AppLog.w(TAG, "Corrupt persisted chain state JSON; falling back to defaults", it)
-        onError("Saved settings were corrupted and have been reset to defaults.")
-    }
-    .getOrDefault(SignalChainState())
+            val obj = JSONObject(raw)
+            SignalChainState(
+                preamp =
+                    PreampState(
+                        enabled = obj.optBoolean("preampEnabled", true),
+                        gainDb =
+                            obj.optDouble("preampGainDb", 0.0)
+                                .toFloat()
+                                .coerceIn(EqLimits.PREAMP_GAIN_DB),
+                    ),
+                hpf =
+                    readFilter(
+                        obj.optJSONObject("hpf"),
+                        defaultCutoff = 20f,
+                        range = EqLimits.HPF_CUTOFF_HZ,
+                    ),
+                subShelf =
+                    readShelf(
+                        obj.optJSONObject("subShelf"),
+                        defaultFreq = 120f,
+                        freqRange = EqLimits.SUB_SHELF_FREQ_HZ,
+                    ),
+                eq =
+                    EqState(
+                        enabled = obj.optBoolean("eqEnabled", true),
+                        linked = obj.optBoolean("eqLinked", true),
+                        left = EqChannelState(readBandArray(obj.optJSONArray("eqLeft"))),
+                        right = EqChannelState(readBandArray(obj.optJSONArray("eqRight"))),
+                    ),
+                airShelf =
+                    readShelf(
+                        obj.optJSONObject("airShelf"),
+                        defaultFreq = 8000f,
+                        freqRange = EqLimits.AIR_SHELF_FREQ_HZ,
+                    ),
+                lpf =
+                    readFilter(
+                        obj.optJSONObject("lpf"),
+                        defaultCutoff = 20000f,
+                        range = EqLimits.LPF_CUTOFF_HZ,
+                    ),
+                compressor =
+                    CompressorState(
+                        enabled = obj.optBoolean("compEnabled", false),
+                        thresholdDb =
+                            obj.optDouble("compThreshold", -24.0)
+                                .toFloat()
+                                .coerceIn(EqLimits.COMPRESSOR_THRESHOLD_DB),
+                        ratio =
+                            obj.optDouble("compRatio", 2.0)
+                                .toFloat()
+                                .coerceIn(EqLimits.COMPRESSOR_RATIO),
+                        attackMs =
+                            obj.optDouble("compAttack", 10.0)
+                                .toFloat()
+                                .coerceIn(EqLimits.COMPRESSOR_ATTACK_MS),
+                        releaseMs =
+                            obj.optDouble("compRelease", 100.0)
+                                .toFloat()
+                                .coerceIn(EqLimits.COMPRESSOR_RELEASE_MS),
+                    ),
+                limiter =
+                    LimiterState(
+                        enabled = obj.optBoolean("limEnabled", true),
+                        ceilingDb =
+                            obj.optDouble("limCeiling", -1.0)
+                                .toFloat()
+                                .coerceIn(EqLimits.LIMITER_CEILING_DB),
+                        attackMs =
+                            obj.optDouble("limAttack", 1.0)
+                                .toFloat()
+                                .coerceIn(EqLimits.LIMITER_ATTACK_MS),
+                        releaseMs =
+                            obj.optDouble("limRelease", 60.0)
+                                .toFloat()
+                                .coerceIn(EqLimits.LIMITER_RELEASE_MS),
+                    ),
+                outputGain =
+                    OutputGainState(
+                        enabled = obj.optBoolean("outGainEnabled", true),
+                        gainDb =
+                            obj.optDouble("outGainDb", 0.0)
+                                .toFloat()
+                                .coerceIn(EqLimits.OUTPUT_GAIN_DB),
+                    ),
+                spatial =
+                    SpatialState(
+                        enabled = obj.optBoolean("spatialEnabled", false),
+                        strength =
+                            obj.optInt("spatialStrength", 0).coerceIn(EqLimits.SPATIAL_STRENGTH),
+                    ),
+            )
+        }
+        .onFailure {
+            AppLog.w(TAG, "Corrupt persisted chain state JSON; falling back to defaults", it)
+            onError("Saved settings were corrupted and have been reset to defaults.")
+        }
+        .getOrDefault(SignalChainState())
 
 private fun readFilter(
     obj: JSONObject?,

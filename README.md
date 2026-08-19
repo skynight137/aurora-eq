@@ -1,45 +1,32 @@
-# Auto Click
+# Aurora EQ
 
-Auto Click is an Android tap-automation app. It uses Android's
-`AccessibilityService` to perform user-configured taps, gesture paths, and
-system-navigation actions while another app is in the foreground.
+Aurora EQ is an Android system-wide audio equalizer with a liquid-glass
+interface. It attaches a configurable processing chain to the shared output
+audio session through an Android foreground service.
 
 The app does not read on-screen content or provide an online account service.
-Tap coordinates, timing, and preset configuration stay on the device unless
-the user explicitly exports a preset file.
+Audio and preset configuration stay on the device unless the user explicitly
+exports a preset or app log.
 
 ## Features
 
-- Record tap points and gesture paths with the floating accessibility overlay.
-- Configure hold duration, action delay, repetitions, loop count, or a
-  stop-after duration.
-- Run a click sequence forever or for a bounded number of loops.
-- Add optional timing jitter for interval, duration, and radius.
-- Use a draggable floating control button while an automation session runs.
-- Open another installed launcher app from the overlay app picker.
-- Add system-navigation actions such as Back, Home, Notifications, and Recents.
+- Configure preamp, filters, shelves, a 31-band EQ, compressor, limiter,
+  spatial processing, output gain, and volume.
 - Save, rename, delete, import, and export JSON presets.
-- Choose system, light, or dark appearance and personalize the interface.
-- Detect common OEM background-start settings and provide battery/autostart
-  guidance.
-- Export a bounded app-owned diagnostic log and open the GitHub Releases page for
-  manual updates.
+- Keep audio processing active through the foreground service and show its
+  attachment status in Settings.
+- Export the local app log for troubleshooting.
+- Open the Aurora EQ GitHub Releases page to check for manual updates.
 
 ## Permissions and privacy
 
-Auto Click requires the Android Accessibility Service permission so it can call
-`dispatchGesture()`. It also uses vibration, notifications, foreground-service,
-and battery-optimization permissions for the floating control and reliable
-background execution.
+Aurora EQ uses audio, vibration, notification, and foreground-service
+permissions for its audio processing service. It does not request an
+Accessibility Service and does not read screen text or collect personal data.
 
-The accessibility-service configuration explicitly disables window-content
-retrieval and only subscribes to window-state changes. Auto Click does not read
-screen text or collect personal data. The manifest does not request Internet
-access; OEM settings and launcher-app discovery are handled on-device.
-
-Preset JSON files exported through Android's file picker can contain tap
-coordinates, timing values, action types, and selected package names. Protect
-exported files if they contain sensitive workflow information.
+Preset JSON files exported through Android's file picker contain audio-stage
+settings. Protect exported files if they contain sensitive listening
+configuration.
 
 The optional app log export contains bounded app-owned events plus device and APK
 metadata. It does not include preset contents, tap coordinates, credentials, or
@@ -51,8 +38,7 @@ the text file through Android's file picker.
 For users:
 
 - Android 8.0 or newer (API 26+).
-- Accessibility Service enabled for Auto Click.
-- Battery optimization exemption recommended for long-running automation.
+- Notification permission recommended for visible service status.
 
 For development:
 
@@ -73,10 +59,10 @@ source .bin/env.sh
 The debug APK is written to:
 
 ```text
-app/build/outputs/apk/debug/AutoClick-debug.apk
+app/build/outputs/apk/debug/AuroraEQ-debug.apk
 ```
 
-The debug application ID is `com.autoclick.app.debug`. Install it from Android
+The debug application ID is `com.auroraeq.app.debug`. Install it from Android
 Studio or with a connected device:
 
 ```bash
@@ -119,11 +105,11 @@ The release pipeline:
 
 1. Calculates the next version from commit messages.
 2. Updates `app/gradle.properties` and the changelog.
-3. Builds and signs `AutoClick-<version>.apk`.
+3. Builds and signs `AuroraEQ-<version>.apk`.
 4. Publishes the APK, detached signature, and release metadata to GitHub.
 
 The app does not contain an automatic updater. The **Check for updates** action
-opens the Auto Click GitHub Releases page, where users choose an APK and install
+opens the Aurora EQ GitHub Releases page, where users choose an APK and install
 it manually. `app-release.json` is published metadata for release tooling and
 distribution records; the app does not fetch or parse it.
 

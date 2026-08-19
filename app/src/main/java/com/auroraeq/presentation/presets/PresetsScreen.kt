@@ -94,12 +94,13 @@ fun PresetsScreen(viewModel: EqViewModel) {
     val importLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri == null) return@rememberLauncherForActivityResult
-            val json = runCatching {
-                context.contentResolver.openInputStream(uri)?.use {
-                    readTextUpTo(it, MAX_IMPORT_FILE_BYTES)
-                }
-            }
-                .getOrNull()
+            val json =
+                runCatching {
+                        context.contentResolver.openInputStream(uri)?.use {
+                            readTextUpTo(it, MAX_IMPORT_FILE_BYTES)
+                        }
+                    }
+                    .getOrNull()
             if (json == null) {
                 Toast.makeText(
                         context,
@@ -290,8 +291,8 @@ fun PresetsScreen(viewModel: EqViewModel) {
 /**
  * Writes [json] (one preset's [com.auroraeq.app.data.store.presetToJson] shape) to this app's
  * private `filesDir/exports/` directory and hands it to any app via `ACTION_SEND`, through the same
- * `com.auroraeq.app.fileprovider` FileProvider `app-logging-and-export.md` set up for the log-export
- * action (see `res/xml/file_paths.xml`'s `exports` entry) — not a second provider.
+ * `com.auroraeq.app.fileprovider` FileProvider `app-logging-and-export.md` set up for the
+ * log-export action (see `res/xml/file_paths.xml`'s `exports` entry) — not a second provider.
  */
 private fun sharePreset(context: Context, name: String, json: String) {
     val dir = File(context.filesDir, "exports").apply { mkdirs() }

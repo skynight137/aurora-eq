@@ -34,16 +34,14 @@ android {
         val releaseSigningKeyFingerprint =
             providers.gradleProperty("releaseSigningKeyFingerprint").orElse("").get().trim()
         buildConfigField("String", "RELEASE_SIGNING_PUBLIC_KEY_B64", "\"$releaseSigningPublicKey\"")
-        buildConfigField("String", "RELEASE_SIGNING_KEY_FINGERPRINT", "\"$releaseSigningKeyFingerprint\"")
+        buildConfigField(
+            "String",
+            "RELEASE_SIGNING_KEY_FINGERPRINT",
+            "\"$releaseSigningKeyFingerprint\"",
+        )
     }
 
     signingConfigs {
-        getByName("debug") {
-            storeFile = file("debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
-        }
         // Private release keystore (app/keystore.jks) — gitignored, never committed.
         // In CI it's written from the base64-encoded KEYSTORE secret (see
         // .github/workflows/release.yml); locally it's generated via keytool.
@@ -72,7 +70,6 @@ android {
 
     buildTypes {
         debug {
-            signingConfig = signingConfigs.getByName("debug")
             applicationIdSuffix = ".debug"
             buildConfigField("String", "RELEASE_CHANNEL", "\"development\"")
         }
@@ -92,6 +89,11 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_24
+        targetCompatibility = JavaVersion.VERSION_24
     }
 
     testOptions {
