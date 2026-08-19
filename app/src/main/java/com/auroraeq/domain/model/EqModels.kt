@@ -49,10 +49,11 @@ enum class FilterSlope(val dbPerOctave: Int, val label: String) {
 /**
  * Canonical value ranges enforced by the domain layer itself, not just the UI sliders ("UI slider
  * limits are not a domain guarantee" on their own). Every
- * [com.auroraeq.app.data.repository.EqRepository] setter and [com.auroraeq.app.data.store.ChainStore]
- * load path clamps against these, so a stray UI value, corrupt/legacy persisted JSON, or a future
- * non-UI caller can never push an invalid/out-of-range value toward the platform effect boundary.
- * Kept in one place so UI and persistence can't silently drift apart on what's "valid".
+ * [com.auroraeq.app.data.repository.EqRepository] setter and
+ * [com.auroraeq.app.data.store.ChainStore] load path clamps against these, so a stray UI value,
+ * corrupt/legacy persisted JSON, or a future non-UI caller can never push an invalid/out-of-range
+ * value toward the platform effect boundary. Kept in one place so UI and persistence can't silently
+ * drift apart on what's "valid".
  */
 object EqLimits {
     val PREAMP_GAIN_DB = -20f..20f

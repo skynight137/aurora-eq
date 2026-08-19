@@ -35,9 +35,9 @@ data class EngineCapabilities(
 /**
  * Sanitizes a value coming from domain state right before it crosses into a platform API call —
  * defense in depth alongside the domain-level clamping in
- * [com.auroraeq.app.data.repository.EqRepository] and [com.auroraeq.app.data.store.ChainStore], since
- * parameter validation must not rely solely on the UI/domain layer. A NaN/infinite value here would
- * otherwise be handed straight to native DSP code.
+ * [com.auroraeq.app.data.repository.EqRepository] and [com.auroraeq.app.data.store.ChainStore],
+ * since parameter validation must not rely solely on the UI/domain layer. A NaN/infinite value here
+ * would otherwise be handed straight to native DSP code.
  */
 private fun Float.finiteOr(default: Float): Float = if (isFinite()) this else default
 
@@ -103,33 +103,33 @@ class DynamicsEngineManager {
                 null
             } else {
                 runCatching {
-                    val config =
-                        DynamicsProcessing.Config.Builder(
-                                DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION,
-                                CHANNEL_COUNT,
-                                /* preEqInUse = */ true,
-                                EQ_BAND_COUNT,
-                                /* mbcInUse = */ true,
-                                1,
-                                /* postEqInUse = */ false,
-                                0,
-                                /* limiterInUse = */ true,
+                        val config =
+                            DynamicsProcessing.Config.Builder(
+                                    DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION,
+                                    CHANNEL_COUNT,
+                                    /* preEqInUse = */ true,
+                                    EQ_BAND_COUNT,
+                                    /* mbcInUse = */ true,
+                                    1,
+                                    /* postEqInUse = */ false,
+                                    0,
+                                    /* limiterInUse = */ true,
+                                )
+                                .build()
+                        val dp = DynamicsProcessing(0, sessionId, config)
+                        try {
+                            dp.enabled = true
+                        } catch (t: Throwable) {
+                            AppLog.w(
+                                TAG,
+                                "DynamicsProcessing.enabled=true failed for session $sessionId; releasing partial effect",
+                                t,
                             )
-                            .build()
-                    val dp = DynamicsProcessing(0, sessionId, config)
-                    try {
-                        dp.enabled = true
-                    } catch (t: Throwable) {
-                        AppLog.w(
-                            TAG,
-                            "DynamicsProcessing.enabled=true failed for session $sessionId; releasing partial effect",
-                            t,
-                        )
-                        runCatching { dp.release() }
-                        throw t
+                            runCatching { dp.release() }
+                            throw t
+                        }
+                        dp
                     }
-                    dp
-                }
                     .onFailure {
                         AppLog.w(TAG, "DynamicsProcessing unavailable for session $sessionId", it)
                         onError("Advanced EQ processing failed to start on this device.")

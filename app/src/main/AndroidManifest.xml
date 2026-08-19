@@ -1,12 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.VIBRATE"/>
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-  <!-- Required to run FloatingButtonService as a foreground service -->
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
-  <!-- Lets us ask the user to exempt the app from battery optimization, so the
-       click loop and gesture dispatch keep running once another app is in front. -->
-  <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
 
   <application
       android:name=".EqApplication"
@@ -22,8 +18,7 @@
     <service
         android:name=".service.GlobalEqService"
         android:foregroundServiceType="mediaPlayback"
-        android:exported="false">
-    </service>
+        android:exported="false"/>
 
     <provider
         android:name="androidx.core.content.FileProvider"

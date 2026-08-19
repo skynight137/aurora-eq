@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Aurora EQ</string>
+    <string name="accessibility_service_description">Aurora EQ uses an Android foreground service for system-wide audio processing. It does not read screen content.</string>
 </resources>

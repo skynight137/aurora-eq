@@ -1,6 +1,7 @@
 package com.auroraeq.app.presentation.settings
 
 import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
+import com.auroraeq.app.BuildConfig
 import com.auroraeq.app.presentation.eq.EqViewModel
 import com.auroraeq.app.presentation.theme.GlassButton
 import com.auroraeq.app.presentation.theme.GlassColors
@@ -119,6 +121,40 @@ fun SettingsScreen(viewModel: EqViewModel) {
                         fontSize = 13.sp,
                     )
                 }
+            }
+        }
+
+        GlassPanel(modifier = Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    "Updates and support",
+                    color = GlassColors.TextPrimary,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    "Check the Aurora EQ release page for the latest APK. Updates are installed " +
+                        "manually so Android keeps the install under your control.",
+                    color = GlassColors.TextSecondary,
+                    fontSize = 13.sp,
+                )
+                GlassButton(
+                    label = "Check for updates",
+                    onClick = {
+                        try {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.RELEASE_PAGE_URL))
+                            )
+                        } catch (_: Exception) {
+                            Toast.makeText(
+                                    context,
+                                    "Could not open the Aurora EQ release page.",
+                                    Toast.LENGTH_LONG,
+                                )
+                                .show()
+                        }
+                    },
+                )
             }
         }
 

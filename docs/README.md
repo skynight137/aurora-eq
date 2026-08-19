@@ -1,6 +1,6 @@
-# Auto Click documentation
+# Aurora EQ documentation
 
-Use these documents when developing, releasing, or contributing to Auto Click:
+Use these documents when developing, releasing, or contributing to Aurora EQ:
 
 - [Release configuration](releasing.md) — semantic-release, signing, and
   release manifest verification

@@ -7,7 +7,7 @@ embedding this application's identity. The APK name, keystore subject, and
 release description are derived from `rootProject.name`, so each clone keeps
 its own identity without changing the shared tooling.
 
-AutoClick remains the owner of its app-specific result: the default published
+Aurora EQ remains the owner of its app-specific result: the default published
 manifest is `app-release.json`, its Android package IDs live in the Android
 module, and the app's **Check for updates** action opens its configured GitHub
 Releases page rather than fetching that manifest.
