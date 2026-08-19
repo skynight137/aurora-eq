@@ -17,7 +17,7 @@ reporting an issue when possible.
 ## Reporting a vulnerability
 
 Please report security vulnerabilities privately through
-[GitHub's private vulnerability reporting](https://github.com/skynight137/auto-click/security/advisories/new).
+[GitHub's private vulnerability reporting](https://github.com/skynight137/aurora-eq/security/advisories/new).
 Do not open a public issue, pull request, or discussion for an undisclosed
 vulnerability.
 
@@ -56,8 +56,7 @@ without authorization.
 
 ## Local data security boundary
 
-Auto Click stores tap coordinates, gesture paths, timing values, and preset
-configuration locally on the device. JSON exports are intentionally
-user-selected plaintext backups because they support recovery and portability.
-Treat exported files as sensitive workflow material and do not attach them to
-public bug reports.
+Aurora EQ stores audio-stage configuration and presets locally on the device.
+JSON exports are intentionally user-selected plaintext backups because they
+support recovery and portability. Treat exported files as sensitive listening
+configuration and do not attach them to public bug reports.

@@ -1,4 +1,4 @@
-# Auto Click - Project Context
+# Aurora EQ - Project Context
 
 Short, implementation-focused context for working in this repository. Keep
 product behavior, requirements, release instructions, and contribution policy
@@ -18,19 +18,16 @@ in their canonical documents instead of duplicating them here.
 - **Platform:** Android application, module [[app]]
 - **Language:** Kotlin; Gradle Kotlin DSL
 - **UI:** Jetpack Compose with Material 3
-- **Application ID:** `com.autoclick.app`; debug ID is
-  `com.autoclick.app.debug`
+- **Application ID:** `com.auroraeq.app`; debug ID is
+  `com.auroraeq.app.debug`
 - **UI state:** Compose state with AndroidX lifecycle APIs where needed
-- **Automation:** Android `AccessibilityService` with
-  `dispatchGesture()`
-- **Overlay control:** foreground `FloatingButtonService` using the accessibility
-  overlay window token
+- **Audio processing:** foreground `GlobalEqService` attached to the shared
+  output audio session
 - **Preset storage:** local Android preferences with JSON import/export through
   the Storage Access Framework
 - **Updates:** manual APK installation from GitHub Releases
 - **Testing:** JVM tests under
-  [[app/src/test/java/com/autoclick/app]], plus Android instrumentation tests
-  under [[app/src/androidTest/java/com/autoclick/app]]
+  [[app/src/test/java/com/auroraeq/app]]
 - **Dependency and plugin source of truth:** [[gradle/libs.versions.toml]]
 - **Module/build configuration:** [[settings.gradle.kts]] and
   [[app/build.gradle.kts]]
@@ -41,26 +38,23 @@ SDK, and tooling versions. Do not maintain a second version list here.
 ## Project structure
 
 ```text
-AutoClick/
+AuroraEQ/
 ├── app/
 │   ├── src/main/
 │   │   ├── AndroidManifest.xml
-│   │   ├── java/com/autoclick/app/
+│   │   ├── java/com/auroraeq/app/
 │   │   │   ├── MainActivity.kt
-│   │   │   ├── MainApplication.kt
-│   │   │   ├── AutoClickService.kt
-│   │   │   ├── FloatingButtonService.kt
-│   │   │   ├── gesture and overlay helpers
+│   │   │   ├── EqApplication.kt
+│   │   │   ├── service/GlobalEqService.kt
+│   │   │   ├── data/audio and repository layers
 │   │   │   └── Compose screens and preset models
 │   │   └── res/
 │   │       ├── drawable*/
 │   │       ├── mipmap*/
 │   │       ├── values/
-│   │       └── xml/accessibility_service_config.xml
-│   ├── src/test/java/com/autoclick/app/
-│   │   └── JVM tests for diagnostics, presets, and UI helpers
-│   ├── src/androidTest/java/com/autoclick/app/
-│   │   └── instrumentation tests for accessibility-service overlays
+│   │       └── xml/file_paths.xml
+│   ├── src/test/java/com/auroraeq/app/
+│   │   └── JVM tests for audio, presets, diagnostics, and UI helpers
 │   ├── gradle.properties
 │   ├── build.gradle.kts
 │   └── proguard-rules.pro
@@ -78,61 +72,47 @@ AutoClick/
 
 ### Where changes belong
 
-- **Main UI and entry point:** [[app/src/main/java/com/autoclick/app/MainActivity.kt]]
-- **Application setup:** [[app/src/main/java/com/autoclick/app/MainApplication.kt]]
-- **Accessibility automation:** [[app/src/main/java/com/autoclick/app/AutoClickService.kt]]
-- **Floating controls:** [[app/src/main/java/com/autoclick/app/FloatingButtonService.kt]]
-- **Gesture models and timing:** [[app/src/main/java/com/autoclick/app/ClickModels.kt]],
-  [[app/src/main/java/com/autoclick/app/GestureRecorder.kt]], and
-  [[app/src/main/java/com/autoclick/app/TimingLogic.kt]]
-- **Preset persistence and JSON:** [[app/src/main/java/com/autoclick/app/Presets.kt]]
-- **Diagnostics and metadata:** [[app/src/main/java/com/autoclick/app/Diagnostics.kt]]
-  and [[app/src/main/java/com/autoclick/app/AndroidDiagnosticsMetadata.kt]]
-- **Theme and personalization:** [[app/src/main/java/com/autoclick/app/Theme.kt]] and
-  [[app/src/main/java/com/autoclick/app/PersonalizationScreen.kt]]
-- **Accessibility configuration:** [[app/src/main/res/xml/accessibility_service_config.xml]]
+- **Main UI and entry point:** [[app/src/main/java/com/auroraeq/app/MainActivity.kt]]
+- **Application setup:** [[app/src/main/java/com/auroraeq/app/EqApplication.kt]]
+- **Audio processing:** [[app/src/main/java/com/auroraeq/app/service/GlobalEqService.kt]]
+- **Audio state and persistence:** [[app/src/main/java/com/auroraeq/app/data/repository/EqRepository.kt]],
+  [[app/src/main/java/com/auroraeq/app/data/store/ChainStore.kt]], and
+  [[app/src/main/java/com/auroraeq/app/data/store/PresetStore.kt]]
+- **App log:** [[app/src/main/java/com/auroraeq/app/util/AppLog.kt]]
+- **File sharing configuration:** [[app/src/main/res/xml/file_paths.xml]]
 - **Release automation:** [[.releaserc.cjs]], [[.github/workflows/release.yml]],
   and [[.github/release-tooling/prepare-release.sh]]
 
 ## Architecture decisions
 
-### 1. Accessibility-driven automation
+### 1. Foreground audio processing
 
-`AutoClickService` is the only component that dispatches gestures. The Compose
-UI records and configures actions, while the service executes them after the
-user enables the Android accessibility setting.
+`GlobalEqService` owns the Android audio effects and keeps the configured signal
+chain attached to the shared output audio session. The Compose UI edits the
+repository state, while the service observes and applies those changes.
 
-**Why:** Android restricts programmatic touch dispatch to accessibility services
-and keeps the permission visible and user-controlled.
+**Why:** Aurora EQ is an audio-processing application, not an accessibility
+automation tool, and must not request the template's accessibility permission.
 
-### 2. Accessibility overlay for floating controls
+### 2. Local file sharing
 
-`FloatingButtonService` hosts the draggable button and control panel through the
-accessibility overlay window token. The app does not request
-`SYSTEM_ALERT_WINDOW`.
+The app uses Android's `FileProvider` with explicit `logs/` and `exports/`
+paths for user-initiated sharing. It does not expose arbitrary app-private
+files.
 
-**Why:** the active accessibility service already owns the appropriate overlay
-token, avoiding a separate draw-over-other-apps permission.
+**Why:** explicit paths keep support exports useful without broadening access to
+private application data.
 
-### 3. Keep screen-content access disabled
-
-The accessibility XML sets `canRetrieveWindowContent` to `false` and narrows
-event subscriptions because Auto Click only needs gesture dispatch and
-window-state awareness.
-
-**Why:** the app's automation capability does not require reading screen text or
-view contents.
-
-### 4. Keep preset data local and user-controlled
+### 3. Keep preset data local and user-controlled
 
 Presets are stored locally and can be explicitly exported or imported as JSON
 through Android's file picker. The app does not add a server, account, or sync
 layer.
 
-**Why:** automation configuration is useful offline and should not leave the
-device without an explicit user export.
+**Why:** audio configuration is useful offline and should not leave the device
+without an explicit user export.
 
-### 5. Keep build and release policy declarative
+### 4. Keep build and release policy declarative
 
 Gradle configuration and dependency versions are Kotlin DSL plus the version
 catalog. Formatting, lint, packaging, semantic-release, signing, and release
@@ -145,9 +125,9 @@ away from the build.
 
 1. Read the relevant canonical reference above before changing documented
    behavior.
-2. Keep gesture execution inside the accessibility-service boundary.
+2. Keep audio effect ownership inside the foreground audio-service boundary.
 3. Preserve the separation between Compose configuration UI, preset storage,
-   overlay controls, and gesture execution.
+   file sharing, and audio processing.
 4. For source-only changes, run `:app:testDebugUnitTest`; use broader build
    tasks when resources, dependencies, or packaging are affected.
 5. Update this file only when stack, structure, or an architectural decision

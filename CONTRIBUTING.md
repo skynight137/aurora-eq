@@ -1,6 +1,6 @@
 # Contribution guidelines
 
-This document describes how to contribute to Auto Click.
+This document describes how to contribute to Aurora EQ.
 
 ## How to contribute
 
@@ -11,4 +11,4 @@ This document describes how to contribute to Auto Click.
 4. Submit a pull request to the `dev` branch with tests and verification details.
 5. Maintainers will review the change before it is merged.
 
-Thank you for contributing to Auto Click.
+Thank you for contributing to Aurora EQ.
