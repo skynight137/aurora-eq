@@ -1,4 +1,4 @@
-# Auto Click - Project Context
+# Aurora EQ - Project Context
 
 Short, implementation-focused context for working in this repository. Keep
 product behavior, requirements, release instructions, and contribution policy
@@ -92,7 +92,8 @@ chain attached to the shared output audio session. The Compose UI edits the
 repository state, while the service observes and applies those changes.
 
 **Why:** Aurora EQ is an audio-processing application, not an accessibility
-automation tool, and must not request the template's accessibility permission.
+audio-processing application, and must not request the template's accessibility
+permission.
 
 ### 2. Local file sharing
 

@@ -10,7 +10,8 @@ export with the current template's release and diagnostics conventions.
 ## Scope
 
 The implementation continues from commit range
-`b9150d73045344d57bf0228a91c20f6f62f6b88d..HEAD`.
+`b9150d73045344d57bf0228a91c20f6f62f6b88d..HEAD`. This migration was completed
+on 2026-08-19; the specification remains as the historical design record.
 
 In scope:
 

@@ -81,10 +81,8 @@ source .bin/env.sh
 ```
 
 The JVM tests cover diagnostics, preset validation, UI helpers, and other pure
-application logic. Android instrumentation tests cover accessibility-service
-overlay behavior and require an available device or emulator. When a change
-affects Android resources, dependency resolution, or packaging, also run the
-relevant build task:
+application logic. When a change affects Android resources, dependency
+resolution, or packaging, also run the relevant build task:
 
 ```bash
 ./gradlew :app:assembleDebug
