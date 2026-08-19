@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,7 +41,10 @@ fun SettingsScreen(viewModel: EqViewModel) {
     var showResetDialog by remember { mutableStateOf(false) }
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 20.dp),
+        modifier =
+            Modifier.fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         Text(
@@ -89,13 +94,8 @@ fun SettingsScreen(viewModel: EqViewModel) {
                     fontWeight = FontWeight.SemiBold,
                 )
                 // Covers the gap where tapping "Stop" on the notification stops the
-                // service but not the app process — without this, the only way back is
-                // force-killing
-                // the app, since
-                // EqApplication.onCreate (the only other startForegroundService call
-                // site) runs once per process lifetime. Restarting the service here
-                // re-runs its onCreate(), which re-attaches the engine and reposts the
-                // notification exactly like a fresh launch would.
+                // service but not the app process. The service retries its attach in
+                // onStartCommand(), including when it is already running.
                 if (!state.engineReady) {
                     GlassButton(
                         label = "Resume processing",
