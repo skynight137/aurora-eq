@@ -16,6 +16,10 @@ Material 3, Android `FileProvider`, JVM unit tests with JUnit/Robolectric.
 
 **Spec:** `docs/superpowers/specs/2026-08-19-aurora-eq-migration-design.md`
 
+**Status:** Completed on 2026-08-19. The migration identity, manual support
+flows, local diagnostic boundary, tests, and documentation were verified
+against the current repository state.
+
 ## Global Constraints
 
 - Application ID and namespace must be `com.auroraeq.app`.
