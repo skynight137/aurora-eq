@@ -1,3 +1,9 @@
+## [1.0.1](https://github.com/skynight137/aurora-eq/compare/v1.0.0...v1.0.1) (2026-08-19)
+
+### Bug Fixes
+
+* **service:** retry processing attachment ([a9f33db](https://github.com/skynight137/aurora-eq/commit/a9f33db24ccd06caabd4a340f2013b50adf9b4bd))
+
 # Changelog
 
 All notable changes to Aurora EQ will be documented in this file.
