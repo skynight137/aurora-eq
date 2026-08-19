@@ -1,3 +1,9 @@
+## 1.0.0 (2026-08-19)
+
+### Features
+
+* **eq:** add reset all processing action ([ba9278c](https://github.com/skynight137/aurora-eq/commit/ba9278c1aa7c1bbc1c9ca1df2728450aace6ec17))
+
 ## [1.1.0](https://github.com/skynight137/auto-click/compare/v1.0.0...v1.1.0) (2026-08-19)
 
 ### Features
