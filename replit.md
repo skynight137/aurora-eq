@@ -1,0 +1,158 @@
+# Auto Click - Project Context
+
+Short, implementation-focused context for working in this repository. Keep
+product behavior, requirements, release instructions, and contribution policy
+in their canonical documents instead of duplicating them here.
+
+## Canonical references
+
+- Product scope, permissions, requirements, build, and verification:
+  [[README]]
+- Documentation index: [[docs/README]]
+- Release automation and signing: [[docs/releasing]]
+- Contribution workflow: [[CONTRIBUTING]]
+- Replit environment and workflows: [[.replit]]
+
+## Stack
+
+- **Platform:** Android application, module [[app]]
+- **Language:** Kotlin; Gradle Kotlin DSL
+- **UI:** Jetpack Compose with Material 3
+- **Application ID:** `com.autoclick.app`; debug ID is
+  `com.autoclick.app.debug`
+- **UI state:** Compose state with AndroidX lifecycle APIs where needed
+- **Automation:** Android `AccessibilityService` with
+  `dispatchGesture()`
+- **Overlay control:** foreground `FloatingButtonService` using the accessibility
+  overlay window token
+- **Preset storage:** local Android preferences with JSON import/export through
+  the Storage Access Framework
+- **Updates:** manual APK installation from GitHub Releases
+- **Testing:** JVM tests under
+  [[app/src/test/java/com/autoclick/app]], plus Android instrumentation tests
+  under [[app/src/androidTest/java/com/autoclick/app]]
+- **Dependency and plugin source of truth:** [[gradle/libs.versions.toml]]
+- **Module/build configuration:** [[settings.gradle.kts]] and
+  [[app/build.gradle.kts]]
+
+Use [[README#Requirements|development requirements]] for supported JDK, Android
+SDK, and tooling versions. Do not maintain a second version list here.
+
+## Project structure
+
+```text
+AutoClick/
+├── app/
+│   ├── src/main/
+│   │   ├── AndroidManifest.xml
+│   │   ├── java/com/autoclick/app/
+│   │   │   ├── MainActivity.kt
+│   │   │   ├── MainApplication.kt
+│   │   │   ├── AutoClickService.kt
+│   │   │   ├── FloatingButtonService.kt
+│   │   │   ├── gesture and overlay helpers
+│   │   │   └── Compose screens and preset models
+│   │   └── res/
+│   │       ├── drawable*/
+│   │       ├── mipmap*/
+│   │       ├── values/
+│   │       └── xml/accessibility_service_config.xml
+│   ├── src/test/java/com/autoclick/app/
+│   │   └── JVM tests for diagnostics, presets, and UI helpers
+│   ├── src/androidTest/java/com/autoclick/app/
+│   │   └── instrumentation tests for accessibility-service overlays
+│   ├── gradle.properties
+│   ├── build.gradle.kts
+│   └── proguard-rules.pro
+├── .github/
+│   ├── scripts/
+│   └── workflows/
+├── docs/
+├── gradle/libs.versions.toml
+├── scripts/
+├── build.gradle.kts
+├── settings.gradle.kts
+├── package.json
+└── README.md
+```
+
+### Where changes belong
+
+- **Main UI and entry point:** [[app/src/main/java/com/autoclick/app/MainActivity.kt]]
+- **Application setup:** [[app/src/main/java/com/autoclick/app/MainApplication.kt]]
+- **Accessibility automation:** [[app/src/main/java/com/autoclick/app/AutoClickService.kt]]
+- **Floating controls:** [[app/src/main/java/com/autoclick/app/FloatingButtonService.kt]]
+- **Gesture models and timing:** [[app/src/main/java/com/autoclick/app/ClickModels.kt]],
+  [[app/src/main/java/com/autoclick/app/GestureRecorder.kt]], and
+  [[app/src/main/java/com/autoclick/app/TimingLogic.kt]]
+- **Preset persistence and JSON:** [[app/src/main/java/com/autoclick/app/Presets.kt]]
+- **Diagnostics and metadata:** [[app/src/main/java/com/autoclick/app/Diagnostics.kt]]
+  and [[app/src/main/java/com/autoclick/app/AndroidDiagnosticsMetadata.kt]]
+- **Theme and personalization:** [[app/src/main/java/com/autoclick/app/Theme.kt]] and
+  [[app/src/main/java/com/autoclick/app/PersonalizationScreen.kt]]
+- **Accessibility configuration:** [[app/src/main/res/xml/accessibility_service_config.xml]]
+- **Release automation:** [[.releaserc.cjs]], [[.github/workflows/release.yml]],
+  and [[.github/release-tooling/prepare-release.sh]]
+
+## Architecture decisions
+
+### 1. Accessibility-driven automation
+
+`AutoClickService` is the only component that dispatches gestures. The Compose
+UI records and configures actions, while the service executes them after the
+user enables the Android accessibility setting.
+
+**Why:** Android restricts programmatic touch dispatch to accessibility services
+and keeps the permission visible and user-controlled.
+
+### 2. Accessibility overlay for floating controls
+
+`FloatingButtonService` hosts the draggable button and control panel through the
+accessibility overlay window token. The app does not request
+`SYSTEM_ALERT_WINDOW`.
+
+**Why:** the active accessibility service already owns the appropriate overlay
+token, avoiding a separate draw-over-other-apps permission.
+
+### 3. Keep screen-content access disabled
+
+The accessibility XML sets `canRetrieveWindowContent` to `false` and narrows
+event subscriptions because Auto Click only needs gesture dispatch and
+window-state awareness.
+
+**Why:** the app's automation capability does not require reading screen text or
+view contents.
+
+### 4. Keep preset data local and user-controlled
+
+Presets are stored locally and can be explicitly exported or imported as JSON
+through Android's file picker. The app does not add a server, account, or sync
+layer.
+
+**Why:** automation configuration is useful offline and should not leave the
+device without an explicit user export.
+
+### 5. Keep build and release policy declarative
+
+Gradle configuration and dependency versions are Kotlin DSL plus the version
+catalog. Formatting, lint, packaging, semantic-release, signing, and release
+metadata are configured in the existing build/release files.
+
+**Why:** one executable source of truth prevents project context from drifting
+away from the build.
+
+## Working rule for future changes
+
+1. Read the relevant canonical reference above before changing documented
+   behavior.
+2. Keep gesture execution inside the accessibility-service boundary.
+3. Preserve the separation between Compose configuration UI, preset storage,
+   overlay controls, and gesture execution.
+4. For source-only changes, run `:app:testDebugUnitTest`; use broader build
+   tasks when resources, dependencies, or packaging are affected.
+5. Update this file only when stack, structure, or an architectural decision
+   changes; link to other Markdown documents instead of copying their content.
+
+## User preferences
+
+No additional user preferences recorded.
