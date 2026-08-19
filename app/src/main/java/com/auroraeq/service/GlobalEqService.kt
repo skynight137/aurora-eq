@@ -48,7 +48,15 @@ class GlobalEqService : Service() {
         startForeground(NOTIFICATION_ID, buildNotification())
     }
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // startForegroundService() calls onStartCommand() even when this service is already
+        // running. Retrying here makes the Settings screen's Resume action useful after an
+        // effect failed to attach or was released without killing the app process.
+        AppLog.i(TAG, "onStartCommand: retrying engine attach")
+        val app = application as EqApplication
+        app.eqRepository.attachEngine(AudioManager.AUDIO_SESSION_ID_GENERATE)
+        return START_STICKY
+    }
 
     override fun onDestroy() {
         AppLog.i(TAG, "onDestroy: releasing engine")
