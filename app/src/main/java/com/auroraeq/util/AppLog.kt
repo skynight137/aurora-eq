@@ -1,7 +1,9 @@
 package com.auroraeq.app.util
 
 import android.content.Context
+import android.os.Build
 import android.util.Log
+import com.auroraeq.app.BuildConfig
 import java.io.File
 import java.io.PrintWriter
 import java.io.StringWriter
@@ -39,6 +41,7 @@ object AppLog {
         val dir = File(context.applicationContext.filesDir, "logs").apply { mkdirs() }
         logFile = File(dir, "aurora-eq.log")
         previousLogFile = File(dir, "aurora-eq.log.1")
+        writeEnvironmentMetadata(context.applicationContext)
     }
 
     fun i(tag: String, message: String) {
@@ -106,4 +109,30 @@ object AppLog {
             file.renameTo(previous)
         }
     }
+
+    private fun writeEnvironmentMetadata(context: Context) {
+        write("I", "AppLog", "=== Device ===", null)
+        write(
+            "I",
+            "AppLog",
+            "manufacturer=${metadataValue(Build.MANUFACTURER)} " +
+                "model=${metadataValue(Build.MODEL)} " +
+                "androidRelease=${metadataValue(Build.VERSION.RELEASE)} " +
+                "sdkInt=${Build.VERSION.SDK_INT}",
+            null,
+        )
+        write("I", "AppLog", "=== APK ===", null)
+        write(
+            "I",
+            "AppLog",
+            "package=${metadataValue(context.packageName)} " +
+                "versionName=${metadataValue(BuildConfig.VERSION_NAME)} " +
+                "versionCode=${BuildConfig.VERSION_CODE} " +
+                "targetSdk=${context.applicationInfo.targetSdkVersion}",
+            null,
+        )
+    }
+
+    private fun metadataValue(value: String?): String =
+        value?.replace(Regex("[\\r\\n]"), " ")?.ifBlank { "unknown" } ?: "unknown"
 }

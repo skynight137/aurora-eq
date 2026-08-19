@@ -29,7 +29,6 @@ import com.auroraeq.app.presentation.eq.EqViewModel
 import com.auroraeq.app.presentation.theme.GlassButton
 import com.auroraeq.app.presentation.theme.GlassColors
 import com.auroraeq.app.presentation.theme.GlassPanel
-import com.auroraeq.app.service.GlobalEqService
 import com.auroraeq.app.util.AppLog
 import com.auroraeq.app.util.buildLogShareIntent
 import com.auroraeq.app.util.buildReleasePageIntent
@@ -85,7 +84,7 @@ fun SettingsScreen(viewModel: EqViewModel) {
                 )
                 Text(
                     when {
-                        !state.engineReady -> "○ Waiting to attach…"
+                        !state.engineReady -> "○ Processing unavailable"
                         !state.dspAvailable -> "● Spatial only — full EQ needs Android 9+"
                         else -> "● Processing chain attached"
                     },
@@ -93,19 +92,6 @@ fun SettingsScreen(viewModel: EqViewModel) {
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                 )
-                // Covers the gap where tapping "Stop" on the notification stops the
-                // service but not the app process. The service retries its attach in
-                // onStartCommand(), including when it is already running.
-                if (!state.engineReady) {
-                    GlassButton(
-                        label = "Resume processing",
-                        onClick = {
-                            context.startForegroundService(
-                                Intent(context, GlobalEqService::class.java)
-                            )
-                        },
-                    )
-                }
             }
         }
 
