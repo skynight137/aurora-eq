@@ -3,8 +3,7 @@ package com.auroraeq.app.util
 import android.content.Intent
 import android.net.Uri
 
-fun buildReleasePageIntent(url: String): Intent =
-    Intent(Intent.ACTION_VIEW, Uri.parse(url))
+fun buildReleasePageIntent(url: String): Intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
 
 fun buildLogShareIntent(uri: Uri): Intent =
     Intent(Intent.ACTION_SEND).apply {

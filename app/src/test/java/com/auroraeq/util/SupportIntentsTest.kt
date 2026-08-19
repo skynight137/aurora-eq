@@ -32,8 +32,6 @@ class SupportIntentsTest {
         assertEquals(Intent.ACTION_SEND, intent.action)
         assertEquals("text/plain", intent.type)
         assertEquals(uri, intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM))
-        assertTrue(
-            intent.flags.toLong() and Intent.FLAG_GRANT_READ_URI_PERMISSION.toLong() != 0L
-        )
+        assertTrue(intent.flags.toLong() and Intent.FLAG_GRANT_READ_URI_PERMISSION.toLong() != 0L)
     }
 }
