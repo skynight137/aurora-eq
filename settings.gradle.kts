@@ -16,5 +16,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "AutoClick"
+rootProject.name = "AuroraEQ"
 include(":app")
