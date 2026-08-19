@@ -44,8 +44,7 @@ private fun Float.finiteOr(default: Float): Float = if (isFinite()) this else de
 /**
  * Owns the platform effect chain for exactly one audio session — always session 0 (the
  * shared/global output mix) in this app, attached for the lifetime of
- * [com.auroraeq.app.service.GlobalEqService] (see .agents/plans/aurora-eq-v2-refactor-prompt.md
- * sections 2 and 6).
+ * [com.auroraeq.app.service.GlobalEqService].
  *
  * Two independent AudioEffect families are combined here:
  *
@@ -285,9 +284,8 @@ class DynamicsEngineManager {
     /**
      * Gain roll-off (dB) approximating an HPF (below cutoff) or LPF (above cutoff) at [filter]'s
      * configured slope, evaluated at [freqHz]. See class doc. `internal` (not `private`) so it's
-     * directly unit-testable — see `DynamicsEngineManagerMathTest` and
-     * .agents/plans/filter-shelf-math-tests.md; this pure function has no Android/native dependency
-     * of its own.
+     * directly unit-testable — see `DynamicsEngineManagerMathTest`; this pure function has no
+     * Android/native dependency of its own.
      */
     internal fun rollOffDb(freqHz: Int, filter: FilterState, isHighPass: Boolean): Float {
         if (!filter.enabled) return 0f

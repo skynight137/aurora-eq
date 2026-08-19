@@ -24,14 +24,13 @@ private const val NOTIFICATION_ID = 1001
  * "Global Mode" toggle (refactor spec section 2) — this is started unconditionally from
  * [EqApplication.onCreate] and stays up for the app process's lifetime.
  *
- * There is intentionally no in-notification "Stop" action (removed 2026-08-04, see
- * .agents/plans/notification-stop-service.md) — a real-device report confirmed that once the app's
- * task is swiped away, some manufacturers' battery-saving policies strip custom actions from an
- * "orphaned" foreground-service notification regardless of app-side defenses (a
- * re-post-on-onTaskRemoved workaround was tried and did not survive on the reporting device).
- * Rather than ship a control that quietly stops working on a swipe, users needing a full stop use
- * system Settings → Apps → Aurora EQ → Force stop, which is the standard, always-reliable way to
- * stop any Android background service.
+ * There is intentionally no in-notification "Stop" action (removed 2026-08-04) — a real-device
+ * report confirmed that once the app's task is swiped away, some manufacturers' battery-saving
+ * policies strip custom actions from an "orphaned" foreground-service notification regardless of
+ * app-side defenses (a re-post-on-onTaskRemoved workaround was tried and did not survive on the
+ * reporting device). Rather than ship a control that quietly stops working on a swipe, users
+ * needing a full stop use system Settings → Apps → Aurora EQ → Force stop, which is the standard,
+ * always-reliable way to stop any Android background service.
  *
  * Reality check (unchanged from v1, see Settings/Help): Android does not let a non-root,
  * third-party app intercept *all* system audio the way a desktop/iOS system EQ can. This attaches

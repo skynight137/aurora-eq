@@ -8,7 +8,7 @@ import org.junit.Test
  * `100f / volume.max` nudge step relies on to move exactly one system volume step per tap. Before
  * that fix, a flat percent step didn't align to the device's real (commonly 15, but OEM-dependent)
  * step count and rounded unevenly onto it, producing inconsistent 6%/7% jumps per tap instead of a
- * clean, single step. See .agents/plans/volume-step-mapping-test.md.
+ * clean, single step.
  */
 class VolumeStepMappingTest {
 

@@ -53,7 +53,7 @@ import java.io.File
  * so this leaves an enormous margin while still guarding against an accidental huge-file pick (the
  * any-file-type picker below doesn't restrict size) OOM-ing the app on the `readText()` this
  * replaces. Enforced by actual bytes read, not a provider-reported size, since a content provider
- * can decline to report (or misreport) size. See .agents/plans/preset-import-size-guard.md.
+ * can decline to report (or misreport) size.
  */
 private const val MAX_IMPORT_FILE_BYTES = 5 * 1024 * 1024
 
@@ -299,8 +299,7 @@ private fun sharePreset(context: Context, name: String, json: String) {
     // A previous share's file has already been handed off to (and presumably
     // consumed by) whatever app the user picked by the time a new share
     // happens — clean the directory out here instead of letting it grow
-    // unbounded forever, since (unlike AppLog) nothing else ever rotates or
-    // deletes these. See .agents/plans/exports-directory-cleanup.md.
+    // unbounded forever, since (unlike AppLog) nothing else ever rotates or deletes these.
     dir.listFiles()?.forEach { it.delete() }
     val safeName = name.trim().ifEmpty { "preset" }.replace(Regex("[^A-Za-z0-9 _-]"), "_").take(60)
     val file = File(dir, "$safeName.json")
@@ -320,7 +319,7 @@ private fun sharePreset(context: Context, name: String, json: String) {
  * Reads [input] as UTF-8 text, aborting (returning `null`) instead of finishing the read if more
  * than [maxBytes] have come through — guards against an accidentally-huge file OOM-ing the app on
  * import, enforced by actual bytes read rather than a content provider's (possibly absent or
- * inaccurate) reported size. See .agents/plans/preset-import-size-guard.md.
+ * inaccurate) reported size.
  */
 private fun readTextUpTo(input: java.io.InputStream, maxBytes: Int): String? {
     val buffer = ByteArrayOutputStream()

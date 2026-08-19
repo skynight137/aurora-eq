@@ -84,9 +84,8 @@ class EqRepository(private val chainStore: ChainStore, private val presetStore: 
     /**
      * Coalesces [updateChain]'s engine-apply + persist step to at most once per frame — without
      * this, dragging any slider reapplies the *entire* 31-band x 2-channel chain to the engine and
-     * rewrites the full chain state to `SharedPreferences` on every single pointer-move event (see
-     * .agents/plans/slider-drag-throttling.md). The `_uiState` update below stays outside the
-     * throttle so the UI itself never lags.
+     * rewrites the full chain state to `SharedPreferences` on every single pointer-move event. The
+     * `_uiState` update below stays outside the throttle so the UI itself never lags.
      */
     private val engineApplyThrottler = FrameThrottler()
 

@@ -83,8 +83,9 @@ fun SettingsScreen(viewModel: EqViewModel) {
                     fontWeight = FontWeight.SemiBold,
                 )
                 // Covers the gap where tapping "Stop" on the notification stops the
-                // service but not the app process (see .agents/plans/stop-resume-recovery.md)
-                // — without this, the only way back is force-killing the app, since
+                // service but not the app process — without this, the only way back is
+                // force-killing
+                // the app, since
                 // EqApplication.onCreate (the only other startForegroundService call
                 // site) runs once per process lifetime. Restarting the service here
                 // re-runs its onCreate(), which re-attaches the engine and reposts the

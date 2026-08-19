@@ -76,8 +76,7 @@ object EqLimits {
 
 /**
  * Every stage below carries its own [enabled] flag, persisted and applied independently — bypassing
- * one stage must never affect another (see .agents/plans/aurora-eq-v2-refactor-prompt.md section
- * 4).
+ * one stage must never affect another.
  */
 data class PreampState(val enabled: Boolean = true, val gainDb: Float = 0f)
 
