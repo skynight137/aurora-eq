@@ -92,8 +92,7 @@ chain attached to the shared output audio session. The Compose UI edits the
 repository state, while the service observes and applies those changes.
 
 **Why:** Aurora EQ is an audio-processing application, not an accessibility
-audio-processing application, and must not request the template's accessibility
-permission.
+automation tool, and must not request the template's accessibility permission.
 
 ### 2. Local file sharing
 
