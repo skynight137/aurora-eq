@@ -10,13 +10,27 @@ exports a preset or app log.
 
 ## Features
 
-- Configure preamp, filters, shelves, a 31-band EQ, compressor, limiter,
-  spatial processing, output gain, and volume.
-- Save, rename, delete, import, and export JSON presets.
-- Keep audio processing active through the foreground service and show its
-  attachment status in Settings.
-- Export the local app log for troubleshooting.
+- Configure preamp, HPF, sub shelf, 31-band EQ, air shelf, LPF, compressor,
+  limiter, output gain, spatial processing, and Android media volume.
+- Enable or bypass each processing stage independently, with linked or
+  independent left/right controls where supported.
+- Reset all live processing stages to their defaults without changing system
+  volume or saved presets.
+- Keep processing active through a foreground service and show engine attachment
+  and device capability status in Settings, with a resume action when needed.
+- Save, rename, delete, apply, share, import, and export full signal-chain JSON
+  presets.
+- Persist the live signal-chain configuration locally in app storage.
+- Export the local app-owned log for troubleshooting; it is not uploaded
+  automatically.
 - Open the Aurora EQ GitHub Releases page to check for manual updates.
+
+HPF, LPF, and shelf stages are implemented as gain contours blended into the
+31-band EQ because Android does not provide the required native filter effects
+to a non-root application. System-wide processing is best-effort through audio
+session 0, so coverage varies by device, Android version, manufacturer, and
+audio path. Dynamics Processing stages require a compatible device; Spatial
+uses the platform Virtualizer where available.
 
 ## Permissions and privacy
 

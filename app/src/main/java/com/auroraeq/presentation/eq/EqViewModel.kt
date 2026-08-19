@@ -55,6 +55,8 @@ class EqViewModel(application: Application) : AndroidViewModel(application) {
 
     fun applyPreset(id: String) = repository.applyPreset(id)
 
+    fun resetAllProcessing() = repository.resetAllProcessing()
+
     fun renamePreset(id: String, newName: String) = repository.renamePreset(id, newName)
 
     fun deletePreset(id: String) = repository.deletePreset(id)

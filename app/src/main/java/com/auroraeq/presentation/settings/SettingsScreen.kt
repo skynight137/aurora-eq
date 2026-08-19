@@ -7,10 +7,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -31,6 +36,7 @@ import com.auroraeq.app.util.buildReleasePageIntent
 fun SettingsScreen(viewModel: EqViewModel) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
+    var showResetDialog by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 20.dp),
@@ -123,6 +129,27 @@ fun SettingsScreen(viewModel: EqViewModel) {
                         fontSize = 13.sp,
                     )
                 }
+            }
+        }
+
+        GlassPanel(modifier = Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    "Processing settings",
+                    color = GlassColors.TextPrimary,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    "Restore every audio-processing stage to its default setting. Your system media " +
+                        "volume and saved presets will not be changed.",
+                    color = GlassColors.TextSecondary,
+                    fontSize = 13.sp,
+                )
+                GlassButton(
+                    label = "Reset all processing",
+                    onClick = { showResetDialog = true },
+                )
             }
         }
 
@@ -256,5 +283,33 @@ fun SettingsScreen(viewModel: EqViewModel) {
                 )
             }
         }
+    }
+
+    if (showResetDialog) {
+        AlertDialog(
+            onDismissRequest = { showResetDialog = false },
+            title = { Text("Reset all processing?") },
+            text = {
+                Text(
+                    "All live audio stages will return to their default settings. " +
+                        "Your system volume and saved presets will remain unchanged."
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.resetAllProcessing()
+                        showResetDialog = false
+                        Toast.makeText(context, "Processing reset to defaults.", Toast.LENGTH_SHORT)
+                            .show()
+                    }
+                ) {
+                    Text("Reset", color = GlassColors.Danger)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetDialog = false }) { Text("Cancel") }
+            },
+        )
     }
 }

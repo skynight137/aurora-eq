@@ -108,6 +108,12 @@ class EqRepository(private val chainStore: ChainStore, private val presetStore: 
         updateChain { preset.chain }
     }
 
+    /**
+     * Restores the live signal chain to its domain defaults. System media volume and named presets
+     * are intentionally outside this operation and remain unchanged.
+     */
+    fun resetAllProcessing() = updateChain { SignalChainState() }
+
     fun renamePreset(id: String, newName: String) =
         synchronized(lock) {
             _presets.update { list ->
