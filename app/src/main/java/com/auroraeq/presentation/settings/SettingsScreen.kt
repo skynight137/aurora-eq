@@ -1,7 +1,6 @@
 package com.auroraeq.app.presentation.settings
 
 import android.content.Intent
-import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,6 +24,8 @@ import com.auroraeq.app.presentation.theme.GlassColors
 import com.auroraeq.app.presentation.theme.GlassPanel
 import com.auroraeq.app.service.GlobalEqService
 import com.auroraeq.app.util.AppLog
+import com.auroraeq.app.util.buildLogShareIntent
+import com.auroraeq.app.util.buildReleasePageIntent
 
 @Composable
 fun SettingsScreen(viewModel: EqViewModel) {
@@ -143,7 +144,7 @@ fun SettingsScreen(viewModel: EqViewModel) {
                     onClick = {
                         try {
                             context.startActivity(
-                                Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.RELEASE_PAGE_URL))
+                                buildReleasePageIntent(BuildConfig.RELEASE_PAGE_URL)
                             )
                         } catch (_: Exception) {
                             Toast.makeText(
@@ -228,14 +229,11 @@ fun SettingsScreen(viewModel: EqViewModel) {
                                 "com.auroraeq.app.fileprovider",
                                 logFile,
                             )
-                        val sendIntent =
-                            Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_STREAM, uri)
-                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                            }
                         context.startActivity(
-                            Intent.createChooser(sendIntent, "Export Aurora EQ log")
+                            Intent.createChooser(
+                                buildLogShareIntent(uri),
+                                "Export Aurora EQ log",
+                            )
                         )
                     },
                 )
