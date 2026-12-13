@@ -14,8 +14,6 @@ jobs:
       RELEASE_JSON: ${{ vars.RELEASE_JSON || 'app-release.json' }}
     permissions:
       contents: write
-      id-token: write
-      attestations: write
     runs-on: ubuntu-latest
 
     steps:
@@ -168,9 +166,9 @@ jobs:
           KEYSTORE_ENTRY_ALIAS: ${{ secrets.KEYSTORE_ENTRY_ALIAS }}
           KEYSTORE_ENTRY_PASSWORD: ${{ secrets.KEYSTORE_ENTRY_PASSWORD }}
 
-      - name: Attest
-        if: steps.release.outputs.new_release_published == 'true'
-        uses: actions/attest-build-provenance@v4
-        with:
-           subject-name: '${{ github.event.repository.name }} ${{ steps.release.outputs.new_release_git_tag }}'
-           subject-path: '${{ env.ANDROID_MODULE }}/build/outputs/apk/release/*.apk'
+      # No attestation step: GitHub's attestations API is not available to
+      # user-owned private repositories at all ("Feature not available for
+      # user-owned private repositories"), so actions/attest-build-provenance
+      # would fail every release run after publishing. Re-add the step (and
+      # the id-token/attestations permissions) if this repo ever moves to a
+      # plan that supports attestations for private repositories.
