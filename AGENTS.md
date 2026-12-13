@@ -1,4 +1,4 @@
-# Aurora EQ - Project Context
+# Aurora EQ — Agent Context
 
 Short, implementation-focused context for working in this repository. Keep
 product behavior, requirements, release instructions, and contribution policy
@@ -7,15 +7,25 @@ in their canonical documents instead of duplicating them here.
 ## Canonical references
 
 - Product scope, permissions, requirements, build, and verification:
-  [[README]]
-- Documentation index: [[docs/README]]
-- Release automation and signing: [[docs/releasing]]
-- Contribution workflow: [[CONTRIBUTING]]
-- Replit environment and workflows: [[.replit]]
+  `README.md`
+- Documentation index: `docs/README.md`
+- Release automation and signing: `docs/releasing.md`
+- Contribution workflow: `CONTRIBUTING.md`
+- Repository memory (lessons from earlier work, read before touching the
+  areas they cover): `.agents/memory/MEMORY.md`
+
+## Toolchain
+
+There is no repo-managed setup script. The local toolchain (JDK 24, Android
+SDK platform 37, Node.js/npm for release tooling) is provided by the
+operator's environment (toolskit); use the versions in `README.md`
+Requirements and do not maintain a second version list here. CI
+(`build_pull_request.yml`) builds pull requests targeting `dev`; there is
+no CI gate yet for pull requests targeting `main`.
 
 ## Stack
 
-- **Platform:** Android application, module [[app]]
+- **Platform:** Android application, module `app`
 - **Language:** Kotlin; Gradle Kotlin DSL
 - **UI:** Jetpack Compose with Material 3
 - **Application ID:** `com.auroraeq.app`; debug ID is
@@ -26,14 +36,10 @@ in their canonical documents instead of duplicating them here.
 - **Preset storage:** local Android preferences with JSON import/export through
   the Storage Access Framework
 - **Updates:** manual APK installation from GitHub Releases
-- **Testing:** JVM tests under
-  [[app/src/test/java/com/auroraeq/app]]
-- **Dependency and plugin source of truth:** [[gradle/libs.versions.toml]]
-- **Module/build configuration:** [[settings.gradle.kts]] and
-  [[app/build.gradle.kts]]
-
-Use [[README#Requirements|development requirements]] for supported JDK, Android
-SDK, and tooling versions. Do not maintain a second version list here.
+- **Testing:** JVM tests under `app/src/test/java/com/auroraeq`
+- **Dependency and plugin source of truth:** `gradle/libs.versions.toml`
+- **Module/build configuration:** `settings.gradle.kts` and
+  `app/build.gradle.kts`
 
 ## Project structure
 
@@ -42,24 +48,25 @@ AuroraEQ/
 ├── app/
 │   ├── src/main/
 │   │   ├── AndroidManifest.xml
-│   │   ├── java/com/auroraeq/app/
+│   │   ├── java/com/auroraeq/
 │   │   │   ├── MainActivity.kt
 │   │   │   ├── EqApplication.kt
 │   │   │   ├── service/GlobalEqService.kt
-│   │   │   ├── data/audio and repository layers
-│   │   │   └── Compose screens and preset models
+│   │   │   ├── data/ (audio, repository, store)
+│   │   │   ├── domain/model/
+│   │   │   ├── presentation/ (Compose screens)
+│   │   │   └── util/
 │   │   └── res/
 │   │       ├── drawable*/
 │   │       ├── mipmap*/
 │   │       ├── values/
 │   │       └── xml/file_paths.xml
-│   ├── src/test/java/com/auroraeq/app/
+│   ├── src/test/java/com/auroraeq/
 │   │   └── JVM tests for audio, presets, diagnostics, and UI helpers
-│   ├── gradle.properties
 │   ├── build.gradle.kts
 │   └── proguard-rules.pro
 ├── .github/
-│   ├── scripts/
+│   ├── release-tooling/
 │   └── workflows/
 ├── docs/
 ├── gradle/libs.versions.toml
@@ -72,16 +79,25 @@ AuroraEQ/
 
 ### Where changes belong
 
-- **Main UI and entry point:** [[app/src/main/java/com/auroraeq/app/MainActivity.kt]]
-- **Application setup:** [[app/src/main/java/com/auroraeq/app/EqApplication.kt]]
-- **Audio processing:** [[app/src/main/java/com/auroraeq/app/service/GlobalEqService.kt]]
-- **Audio state and persistence:** [[app/src/main/java/com/auroraeq/app/data/repository/EqRepository.kt]],
-  [[app/src/main/java/com/auroraeq/app/data/store/ChainStore.kt]], and
-  [[app/src/main/java/com/auroraeq/app/data/store/PresetStore.kt]]
-- **App log:** [[app/src/main/java/com/auroraeq/app/util/AppLog.kt]]
-- **File sharing configuration:** [[app/src/main/res/xml/file_paths.xml]]
-- **Release automation:** [[.releaserc.cjs]], [[.github/workflows/release.yml]],
-  and [[.github/release-tooling/prepare-release.sh]]
+- **Main UI and entry point:** `app/src/main/java/com/auroraeq/MainActivity.kt`
+- **Application setup:** `app/src/main/java/com/auroraeq/EqApplication.kt`
+- **Audio processing:**
+  `app/src/main/java/com/auroraeq/service/GlobalEqService.kt`
+- **Audio state and persistence:**
+  `app/src/main/java/com/auroraeq/data/repository/EqRepository.kt`,
+  `app/src/main/java/com/auroraeq/data/store/ChainStore.kt`, and
+  `app/src/main/java/com/auroraeq/data/store/PresetStore.kt`
+- **App log:** `app/src/main/java/com/auroraeq/util/AppLog.kt`
+- **File sharing configuration:** `app/src/main/res/xml/file_paths.xml`
+- **Release automation:** `.releaserc.cjs`, `.github/workflows/release.yml`,
+  and `.github/release-tooling/prepare-release.sh`
+
+## Branches and releases
+
+`dev` is the development/prerelease branch, `main` carries stable releases
+via semantic-release (see `docs/releasing.md`). Pushes to `dev` auto-open a
+draft `dev` → `main` pull request; merging it never deletes `dev`.
+Dependabot pull requests target `main`.
 
 ## Architecture decisions
 
@@ -132,7 +148,5 @@ away from the build.
    tasks when resources, dependencies, or packaging are affected.
 5. Update this file only when stack, structure, or an architectural decision
    changes; link to other Markdown documents instead of copying their content.
-
-## User preferences
-
-No additional user preferences recorded.
+6. Record durable lessons in `.agents/memory/` and index them in
+   `.agents/memory/MEMORY.md`.

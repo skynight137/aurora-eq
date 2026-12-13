@@ -1,19 +1,16 @@
 ---
 name: Gradle shell environment
-description: Gradle verification requires loading the repository-managed Java and Android SDK paths in a fresh shell.
+description: Gradle verification needs the operator-provided JDK/Android SDK on PATH; there is no repo-managed setup script.
 ---
 
-Source `.bin/env.sh` before invoking Gradle from a fresh shell, then run the
-narrowest task that verifies the changed area. For a Kotlin source change,
-prefer the focused unit-test task over unrelated packaging, instrumentation,
-or release processes.
+The repository has no setup script and no `.bin/env.sh` (removed with the
+Replit-era bootstrap). The local toolchain (JDK 24, Android SDK platform 37)
+comes from the operator's environment (toolskit).
 
-**Why:** The base shell may not expose `java` or `JAVA_HOME`, while the
-repository-managed JDK and Android SDK are available under `.bin`. Running
-unrelated Gradle processes makes feedback slower without adding evidence for a
-localized change.
+**Why:** A fresh shell may not expose `java` or `JAVA_HOME`, and there is no
+repo-local fallback to source anymore.
 
-**How to apply:** Run `source .bin/env.sh`, identify the smallest relevant
-Gradle task, and execute only that task. Use broader builds only when the
-change affects packaging, dependency resolution, build configuration, or
-release behavior.
+**How to apply:** Confirm `java -version` and the Android SDK location before
+focused tests, full test suites, lint, or other Gradle verification commands.
+When the local toolchain is unavailable, CI (`build_pull_request.yml`, pull
+requests targeting `dev`) is the authoritative verification.

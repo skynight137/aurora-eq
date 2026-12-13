@@ -135,9 +135,8 @@ local.properties
 .cxx
 
 
-# Generated skill trees are fully managed by scripts/setup.sh and never committed.
-.agents/skills
-.bin
+# Local agent skill trees and attachments, never committed
+.agents/skills/
 skills-lock.json
 attached_assets/
 # Local linked worktrees
