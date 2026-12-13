@@ -195,7 +195,7 @@ dependencies {
     // version skew if one Compose module was bumped without the others). No
     // com.google.android.material:material (Views library) dependency — nothing in the
     // codebase imports it (this is a Compose-only UI; verified via grep before removal).
-    implementation(platform("androidx.compose:compose-bom:2026.06.01"))
+    implementation(platform("androidx.compose:compose-bom:2026.08.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
@@ -213,7 +213,7 @@ dependencies {
     // classpath; without it, PresetStore's JSONArray/JSONObject calls would
     // hit android.jar's stub bodies and throw at runtime under plain `test`.
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.json:json:20260719")
+    testImplementation("org.json:json:20260814")
     // Robolectric simulates the Android framework on the JVM (real
     // SharedPreferences/Context/Toast behavior via shadow classes) so the
     // Toast error-reporting pipeline (see

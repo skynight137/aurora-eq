@@ -68,7 +68,6 @@ For development:
 Clone the repository and build the debug APK:
 
 ```bash
-source .bin/env.sh
 ./gradlew :app:assembleDebug
 ```
 
@@ -92,7 +91,6 @@ Development Gradle commands use the persistent daemon for faster repeat runs.
 For Kotlin/source-only changes, run the focused JVM test task:
 
 ```bash
-source .bin/env.sh
 ./gradlew :app:testDebugUnitTest
 ```
 
