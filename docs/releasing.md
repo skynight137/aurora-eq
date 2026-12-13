@@ -108,7 +108,6 @@ root. It generates the keystore without prompts, creates a single-line
 `KEYSTORE_B64`, and uploads the keystore values to GitHub:
 
 ```bash
-source .bin/env.sh
 export ANDROID_MODULE="${ANDROID_MODULE:-app}"
 export KEYSTORE_PASSWORD="$(openssl rand -hex 32)"
 export KEYSTORE_ENTRY_ALIAS="android-release"
@@ -189,7 +188,6 @@ resource change instead of carrying forward a size claim from the source
 template:
 
 ```bash
-source .bin/env.sh
 ./gradlew :app:assembleRelease
 stat -c '%s bytes' "${ANDROID_MODULE:-app}/build/outputs/apk/release/<ProjectName>-release.apk"
 unzip -lv "${ANDROID_MODULE:-app}/build/outputs/apk/release/<ProjectName>-release.apk" \
@@ -303,10 +301,9 @@ No shared release script should contain the original clone's name.
 
 ## Local verification
 
-Run the repository-managed toolchain before opening a release pull request:
+Run the local verification suite before opening a release pull request:
 
 ```bash
-source .bin/env.sh
 ./gradlew :"${ANDROID_MODULE:-app}":testDebugUnitTest \
   :"${ANDROID_MODULE:-app}":compileDebugAndroidTestKotlin \
   :"${ANDROID_MODULE:-app}":assembleDebug
@@ -318,7 +315,7 @@ else
   echo "No previous release manifest; first release will create it"
 fi
 node -e "const config = require('./.releaserc.cjs'); if (!Array.isArray(config.plugins)) process.exit(1); console.log('semantic-release config valid')"
-bash -n scripts/setup.sh .github/release-tooling/*.sh
+bash -n scripts/*.sh .github/release-tooling/*.sh
 bash .github/release-tooling/test-github-repository.sh
 bash .github/release-tooling/test-release-workflow.sh
 bash .github/release-tooling/test-release-artifacts.sh
@@ -336,7 +333,7 @@ changelog rendering and release-note output without publishing anything or
 depending on authenticated release access.
 
 For a real signed preparation test, configure the release secrets in the
-environment, source `.bin/env.sh`, and run:
+environment and run:
 
 ```bash
 bash .github/release-tooling/prepare-release.sh 0.1.1

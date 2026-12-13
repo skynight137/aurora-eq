@@ -11,8 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Covers the malformed-persisted-data handling called out as an open item in replit.md's "Known
- * issues" section, plus the `onError` callback added for user-facing Toast reporting (see
+ * Covers malformed-persisted-data handling, plus the `onError` callback added for user-facing Toast reporting (see
  * `.agents/memory/aurora-eq-error-reporting.md`). Exercises [parseChainStateJson] directly rather
  * than going through [ChainStore] itself, since the latter needs a real `android.content.Context` /
  * `SharedPreferences` that aren't available under plain JVM unit tests (see `app/build.gradle`'s
