@@ -70,7 +70,11 @@ jobs:
           _JAVA_OPTIONS: "-Djava.awt.headless=true"
         run: |
           chmod +x ./gradlew
-          ./gradlew ${{ steps.fork_check.outputs.gradle_task }} --stacktrace
+          # Gate, not just assemble: spotlessCheck + unit tests run on every
+          # PR so the dependabot auto-merge "CI green" verdict covers
+          # formatting (spotless/ktfmt bumps) and test regressions, which
+          # assemble alone cannot see.
+          ./gradlew spotlessCheck testDebugUnitTest ${{ steps.fork_check.outputs.gradle_task }} --stacktrace
 
       - name: Rename APK
         run: |
