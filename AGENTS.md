@@ -20,8 +20,9 @@ There is no repo-managed setup script. The local toolchain (JDK 24, Android
 SDK platform 37, Node.js/npm for release tooling) is provided by the
 operator's environment (toolskit); use the versions in `README.md`
 Requirements and do not maintain a second version list here. CI
-(`build_pull_request.yml`) builds pull requests targeting `dev`; there is
-no CI gate yet for pull requests targeting `main`.
+(`build_pull_request.yml`) builds pull requests targeting `dev` and
+`main`; it is the gate the dependabot auto-merge workflow
+(`dependabot_auto_merge.yml`, patch/minor only, majors manual) waits for.
 
 ## Stack
 
