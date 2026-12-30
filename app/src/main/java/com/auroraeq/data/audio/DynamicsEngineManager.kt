@@ -102,33 +102,33 @@ class DynamicsEngineManager {
                 null
             } else {
                 runCatching {
-                        val config =
-                            DynamicsProcessing.Config.Builder(
-                                    DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION,
-                                    CHANNEL_COUNT,
-                                    /* preEqInUse = */ true,
-                                    EQ_BAND_COUNT,
-                                    /* mbcInUse = */ true,
-                                    1,
-                                    /* postEqInUse = */ false,
-                                    0,
-                                    /* limiterInUse = */ true,
-                                )
-                                .build()
-                        val dp = DynamicsProcessing(0, sessionId, config)
-                        try {
-                            dp.enabled = true
-                        } catch (t: Throwable) {
-                            AppLog.w(
-                                TAG,
-                                "DynamicsProcessing.enabled=true failed for session $sessionId; releasing partial effect",
-                                t,
+                    val config =
+                        DynamicsProcessing.Config.Builder(
+                                DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION,
+                                CHANNEL_COUNT,
+                                /* preEqInUse = */ true,
+                                EQ_BAND_COUNT,
+                                /* mbcInUse = */ true,
+                                1,
+                                /* postEqInUse = */ false,
+                                0,
+                                /* limiterInUse = */ true,
                             )
-                            runCatching { dp.release() }
-                            throw t
-                        }
-                        dp
+                            .build()
+                    val dp = DynamicsProcessing(0, sessionId, config)
+                    try {
+                        dp.enabled = true
+                    } catch (t: Throwable) {
+                        AppLog.w(
+                            TAG,
+                            "DynamicsProcessing.enabled=true failed for session $sessionId; releasing partial effect",
+                            t,
+                        )
+                        runCatching { dp.release() }
+                        throw t
                     }
+                    dp
+                }
                     .onFailure {
                         AppLog.w(TAG, "DynamicsProcessing unavailable for session $sessionId", it)
                         onError("Advanced EQ processing failed to start on this device.")

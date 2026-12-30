@@ -8,6 +8,7 @@ plugins {
 android {
     namespace = "com.auroraeq.app"
     compileSdk = 37
+    compileSdkMinor = 2
 
     val releaseRepository =
         providers.gradleProperty("release.repository").orElse("skynight137/aurora-eq").get().trim()
@@ -141,12 +142,12 @@ spotless {
     kotlin {
         target("**/*.kt")
         targetExclude("**/build/**/*.kt")
-        ktfmt().kotlinlangStyle()
+        ktfmt("0.65").kotlinlangStyle()
     }
     kotlinGradle {
         target("**/*.kts")
         targetExclude("**/build/**/*.kts")
-        ktfmt().kotlinlangStyle()
+        ktfmt("0.65").kotlinlangStyle()
     }
     format("misc") {
         target(
@@ -178,7 +179,7 @@ gradle.taskGraph.whenReady {
                 "KEYSTORE_PASSWORD / KEYSTORE_ENTRY_ALIAS / KEYSTORE_ENTRY_PASSWORD are not " +
                 "set. Generate a private release keystore (keytool -genkeypair ... -keystore " +
                 "app/keystore.jks) and set all three env vars/secrets before building a " +
-                "release APK. The release build type must never fall back to signingConfigs.debug."
+                "release APK. The release build type must never fall back to signingConfigs.debug.",
         )
     }
 }
@@ -195,13 +196,13 @@ dependencies {
     // version skew if one Compose module was bumped without the others). No
     // com.google.android.material:material (Views library) dependency — nothing in the
     // codebase imports it (this is a Compose-only UI; verified via grep before removal).
-    implementation(platform("androidx.compose:compose-bom:2026.08.00"))
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.foundation:foundation") // HorizontalPager for swipe navigation
     implementation(
-        "androidx.compose.material:material-icons-core"
+        "androidx.compose.material:material-icons-core",
     ) // KeyboardArrowDown for the nav dropdown
     // Remove/RestartAlt aren't in material-icons-core (only ~a dozen glyphs are); extended
     // pack is large but R8 tree-shakes unused icon composables out of release builds.

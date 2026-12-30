@@ -74,14 +74,14 @@ internal fun presetsToJson(presets: List<Preset>): String {
  */
 internal fun parsePresetsJson(raw: String, onError: (String) -> Unit = {}): List<Preset> =
     runCatching {
-            val array = JSONArray(raw)
-            List(array.length()) { i -> parsePresetJsonObject(array.getJSONObject(i)) }
-        }
-        .onFailure {
-            AppLog.w(TAG, "Corrupt persisted presets JSON; falling back to an empty list", it)
-            onError("Saved presets were corrupted and could not be loaded.")
-        }
-        .getOrDefault(emptyList())
+        val array = JSONArray(raw)
+        List(array.length()) { i -> parsePresetJsonObject(array.getJSONObject(i)) }
+    }
+    .onFailure {
+        AppLog.w(TAG, "Corrupt persisted presets JSON; falling back to an empty list", it)
+        onError("Saved presets were corrupted and could not be loaded.")
+    }
+    .getOrDefault(emptyList())
 
 private fun parsePresetJsonObject(obj: JSONObject): Preset =
     Preset(

@@ -1,5 +1,9 @@
 # Aurora EQ
 
+[![Release](https://img.shields.io/github/v/release/skynight137/aurora-eq)](https://github.com/skynight137/aurora-eq/releases)
+[![Build](https://github.com/skynight137/aurora-eq/actions/workflows/build_pull_request.yml/badge.svg)](https://github.com/skynight137/aurora-eq/actions/workflows/build_pull_request.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Aurora EQ is an Android system-wide audio equalizer with a liquid-glass
 interface. It attaches a configurable processing chain to the shared output
 audio session through an Android foreground service.
@@ -34,8 +38,10 @@ uses the platform Virtualizer where available.
 
 ## Permissions and privacy
 
-Aurora EQ uses audio, vibration, notification, and foreground-service
-permissions for its audio processing service. It does not request an
+Aurora EQ uses the `MODIFY_AUDIO_SETTINGS` audio permission, vibration,
+notification, and foreground-service permissions for its audio processing
+service. The audio permission is required for Android to create the platform
+effects used by the processing chain. It does not request an
 Accessibility Service and does not read screen text or collect personal data.
 
 Preset JSON files exported through Android's file picker contain audio-stage
@@ -120,7 +126,9 @@ The release pipeline:
 
 The app does not contain an automatic updater. The **Check for updates** action
 opens the Aurora EQ GitHub Releases page, where users choose an APK and install
-it manually. `app-release.json` is published metadata for release tooling and
+it manually. [Obtainium](https://github.com/ImranR98/Obtainium) users can add
+this repository (`https://github.com/skynight137/aurora-eq`) as a GitHub source;
+release APK assets are named `AuroraEQ-<version>.apk`. `app-release.json` is published metadata for release tooling and
 distribution records; the app does not fetch or parse it.
 
 Release builds require the configured Android signing keystore and release

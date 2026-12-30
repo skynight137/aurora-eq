@@ -1,3 +1,15 @@
+## [1.0.2-dev.2](https://github.com/skynight137/aurora-eq/compare/v1.0.2-dev.1...v1.0.2-dev.2) (2026-08-19)
+
+### Bug Fixes
+
+* **audio:** restore audio settings permission ([f7d6bd3](https://github.com/skynight137/aurora-eq/commit/f7d6bd30fc84d98cd48442dddfe119a7acc59723))
+
+## [1.0.2-dev.1](https://github.com/skynight137/aurora-eq/compare/v1.0.1...v1.0.2-dev.1) (2026-08-19)
+
+### Bug Fixes
+
+* sysstem wide prrocessing ([63ee730](https://github.com/skynight137/aurora-eq/commit/63ee730aa11b9bf0cb23480c1adec68dbe9ec53e))
+
 ## [1.0.1](https://github.com/skynight137/aurora-eq/compare/v1.0.0...v1.0.1) (2026-08-19)
 
 ### Bug Fixes

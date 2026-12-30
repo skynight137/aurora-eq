@@ -39,4 +39,21 @@ class AppLogTest {
         assertTrue(!contents.contains("\"bands\""))
         assertTrue(!contents.contains("password="))
     }
+
+    @Test
+    fun `log starts with device and apk metadata`() {
+        AppLog.init(context)
+
+        val contents = AppLog.currentLogFile()!!.readText()
+
+        assertTrue(contents.contains("=== Device ==="))
+        assertTrue(contents.contains("manufacturer="))
+        assertTrue(contents.contains("model="))
+        assertTrue(contents.contains("androidRelease="))
+        assertTrue(contents.contains("sdkInt="))
+        assertTrue(contents.contains("=== APK ==="))
+        assertTrue(contents.contains("package="))
+        assertTrue(contents.contains("versionName="))
+        assertTrue(contents.contains("versionCode="))
+    }
 }
