@@ -148,6 +148,26 @@ class EqRepository(
     }
 
     /**
+     * Automation-intent entry point: applies the preset whose name matches [name] (trimmed,
+     * case-insensitive — intent extras are hand-typed in Tasker/adb). Returns false when no such
+     * preset exists, so the receiver can log it instead of failing silently.
+     */
+    fun applyPresetByName(name: String): Boolean {
+        val preset =
+            _presets.value.firstOrNull { it.name.equals(name.trim(), ignoreCase = true) }
+                ?: return false
+        updateChain { preset.chain }
+        return true
+    }
+
+    /** Automation-intent entry point: flips the EQ stage, returns the new enabled state. */
+    fun toggleEqEnabled(): Boolean {
+        val next = !_uiState.value.chain.eq.enabled
+        setEqEnabled(next)
+        return next
+    }
+
+    /**
      * Restores the live signal chain to its domain defaults. System media volume and named presets
      * are intentionally outside this operation and remain unchanged.
      */

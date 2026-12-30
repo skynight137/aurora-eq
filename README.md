@@ -30,6 +30,8 @@ exports a preset or app log.
 - Automatic profiles: assign a preset per output category (speaker, wired,
   Bluetooth/USB) and per app detected playing (media session, needs notification access); the app profile
   wins, applied with debounce when output or playing app changes.
+- Toggle the EQ stage from a Quick Settings tile or home-screen widget without
+  opening the app.
 - Persist the live signal-chain configuration locally in app storage.
 - Export the local app-owned log for troubleshooting; it is not uploaded
   automatically.
@@ -42,6 +44,32 @@ session 0, so coverage varies by device, Android version, manufacturer, and
 audio path. Dynamics Processing stages require a compatible device; Spatial
 uses the platform Virtualizer where available.
 
+## Automation intents
+
+Tasker, MacroDroid, and similar automation apps can control Aurora EQ with
+broadcast intents, including while the UI is closed:
+
+| Action | Extras | Effect |
+| --- | --- | --- |
+| `com.auroraeq.app.APPLY_PRESET` | `preset_name` (String) | Applies the saved preset with that name (case-insensitive) |
+| `com.auroraeq.app.SET_EQ_ENABLED` | `enabled` (Boolean) | Enables or disables the EQ stage |
+| `com.auroraeq.app.TOGGLE_EQ` | — | Toggles the EQ stage |
+
+In Tasker: *Send Intent* with action `com.auroraeq.app.APPLY_PRESET`, target
+*Broadcast Receiver*, and extra `preset_name:HD 600`. Via adb:
+
+```sh
+adb shell am broadcast -a com.auroraeq.app.APPLY_PRESET --es preset_name "HD 600"
+adb shell am broadcast -a com.auroraeq.app.SET_EQ_ENABLED --ez enabled false
+adb shell am broadcast -a com.auroraeq.app.TOGGLE_EQ
+```
+
+The receiver is exported so automation apps can reach it. Its surface is
+deliberately minimal: only apply-preset-by-name and EQ on/off/toggle — it
+cannot read presets or settings, change gains, or touch other stages. Any
+app on the device can send these broadcasts; that is the tradeoff of
+automation support.
+
 ## Permissions and privacy
 
 Aurora EQ uses the `MODIFY_AUDIO_SETTINGS` audio permission, vibration,
@@ -49,6 +77,12 @@ notification, and foreground-service permissions for its audio processing
 service. The audio permission is required for Android to create the platform
 effects used by the processing chain. It does not request an
 Accessibility Service and does not read screen text or collect personal data.
+
+The `INTERNET` permission is used for exactly one thing: when the user taps
+**Check for updates** in Settings, the app queries the GitHub Releases API
+(`api.github.com/repos/skynight137/aurora-eq/releases/latest`) once to compare
+the latest stable version with the installed one. No other feature uses the
+network, nothing is checked in the background, and no personal data is sent.
 
 Preset JSON files exported through Android's file picker contain audio-stage
 settings. Protect exported files if they contain sensitive listening
@@ -131,8 +165,9 @@ The release pipeline:
 4. Publishes the APK, detached signature, and release metadata to GitHub.
 
 The app does not contain an automatic updater. The **Check for updates** action
-opens the Aurora EQ GitHub Releases page, where users choose an APK and install
-it manually. [Obtainium](https://github.com/ImranR98/Obtainium) users can add
+in Settings queries the GitHub Releases API once and reports whether a newer
+stable version exists; downloading and installing stay manual on the Aurora EQ
+GitHub Releases page. [Obtainium](https://github.com/ImranR98/Obtainium) users can add
 this repository (`https://github.com/skynight137/aurora-eq`) as a GitHub source;
 release APK assets are named `AuroraEQ-<version>.apk`. `app-release.json` is published metadata for release tooling and
 distribution records; the app does not fetch or parse it.

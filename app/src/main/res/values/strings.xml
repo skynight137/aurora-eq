@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Aurora EQ</string>
+    <string name="tile_eq_label">Aurora EQ</string>
+    <string name="widget_eq_open">Open app</string>
+    <string name="widget_eq_description">Toggle the Aurora EQ equalizer stage</string>
 </resources>
