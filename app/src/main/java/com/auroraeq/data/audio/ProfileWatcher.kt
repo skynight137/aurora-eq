@@ -27,9 +27,9 @@ private const val TAG = "ProfileWatcher"
  * - Playing apps: [MediaSessionManager.getActiveSessions]. The obvious API,
  *   `AudioPlaybackConfiguration.getClientUid()`, is a hidden SystemApi — regular apps receive
  *   anonymized configurations with no client identity, so it cannot name the playing app. Media
- *   sessions can, but only for an enabled notification listener
- *   ([MediaSessionListenerService]); without that grant, app profiles simply never trigger and
- *   output profiles keep working. Apps that publish no media session are invisible here.
+ *   sessions can, but only for an enabled notification listener ([MediaSessionListenerService]);
+ *   without that grant, app profiles simply never trigger and output profiles keep working. Apps
+ *   that publish no media session are invisible here.
  *
  * Detection proves an app is playing, not that the session-0 chain reaches it; see
  * [com.auroraeq.app.domain.profile.AutoProfileRules] doc.
@@ -104,14 +104,14 @@ class ProfileWatcher(
             return
         }
         runCatching {
-                sessionManager.removeOnActiveSessionsChangedListener(sessionsListener)
-                sessionManager.addOnActiveSessionsChangedListener(
-                    sessionsListener,
-                    component,
-                    handler,
-                )
-                onSessionsChanged(sessionManager.getActiveSessions(component))
-            }
+            sessionManager.removeOnActiveSessionsChangedListener(sessionsListener)
+            sessionManager.addOnActiveSessionsChangedListener(
+                sessionsListener,
+                component,
+                handler,
+            )
+            onSessionsChanged(sessionManager.getActiveSessions(component))
+        }
             .onFailure {
                 AppLog.w(TAG, "Media sessions unavailable", it)
                 onAppDetectionAccess(false)

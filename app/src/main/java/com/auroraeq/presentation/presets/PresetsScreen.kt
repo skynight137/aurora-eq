@@ -489,9 +489,8 @@ private fun AutoProfilesSection(viewModel: EqViewModel, presets: List<Preset>) {
                     onClick = {
                         context.startActivity(
                             Intent(
-                                android.provider.Settings
-                                    .ACTION_NOTIFICATION_LISTENER_SETTINGS
-                            )
+                                android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS,
+                            ),
                         )
                     },
                 )

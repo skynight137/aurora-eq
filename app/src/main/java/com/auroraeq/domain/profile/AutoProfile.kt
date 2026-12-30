@@ -5,10 +5,10 @@ package com.auroraeq.app.domain.profile
  * package, and is applied automatically when that output becomes active or that app starts
  * playback.
  *
- * Honesty boundary (same as the session-0 coverage note): app detection comes from
- * media sessions (notification-listener access) — it proves an app is *playing*, not that the
- * session-0 effect chain actually reaches that app's audio on this device. The UI labels it
- * "detected playing" for exactly that reason.
+ * Honesty boundary (same as the session-0 coverage note): app detection comes from media sessions
+ * (notification-listener access) — it proves an app is *playing*, not that the session-0 effect
+ * chain actually reaches that app's audio on this device. The UI labels it "detected playing" for
+ * exactly that reason.
  */
 enum class OutputCategory(val label: String) {
     SPEAKER("Speaker"),
