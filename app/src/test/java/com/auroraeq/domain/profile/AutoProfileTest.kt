@@ -19,8 +19,7 @@ class AutoProfileTest {
 
     @Test
     fun `no assigned app playing resolves null`() {
-        val resolved =
-            resolveAutoPreset(rules, listOf("com.google.android.youtube"), valid)
+        val resolved = resolveAutoPreset(rules, listOf("com.google.android.youtube"), valid)
 
         assertNull(resolved)
     }

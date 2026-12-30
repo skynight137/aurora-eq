@@ -135,5 +135,4 @@ class ProfileWatcher(
     }
         .onFailure { AppLog.w(TAG, "No label for $packageName", it) }
         .getOrDefault(packageName)
-
 }

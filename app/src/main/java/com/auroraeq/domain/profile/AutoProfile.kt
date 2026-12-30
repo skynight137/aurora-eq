@@ -42,11 +42,10 @@ fun resolveAutoPreset(
 }
 
 /**
- * Debounce + no-repeat gate in front of auto-apply. App events can flap (track
- * changes, short notification sounds), so a target change inside [debounceMs] of
- * the last apply is deferred, not dropped: the caller schedules a tick after the window and
- * [onTick] then applies the latest pending target. Applying the preset that is already live is
- * always a no-op.
+ * Debounce + no-repeat gate in front of auto-apply. App events can flap (track changes, short
+ * notification sounds), so a target change inside [debounceMs] of the last apply is deferred, not
+ * dropped: the caller schedules a tick after the window and [onTick] then applies the latest
+ * pending target. Applying the preset that is already live is always a no-op.
  */
 class AutoProfileDecider(private val debounceMs: Long = DEFAULT_DEBOUNCE_MS) {
 

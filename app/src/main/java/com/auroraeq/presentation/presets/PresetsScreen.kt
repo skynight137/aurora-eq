@@ -415,8 +415,9 @@ private fun NamePromptDialog(
 }
 
 /**
- * Automatic profiles: assign a preset per detected-playing app. "Detected playing" is exactly that — Android reports the app is
- * playing; whether the session-0 chain reaches that app depends on the device (see Settings).
+ * Automatic profiles: assign a preset per detected-playing app. "Detected playing" is exactly that
+ * — Android reports the app is playing; whether the session-0 chain reaches that app depends on the
+ * device (see Settings).
  */
 @Composable
 private fun AutoProfilesSection(viewModel: EqViewModel, presets: List<Preset>) {
