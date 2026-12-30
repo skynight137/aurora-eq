@@ -43,7 +43,7 @@ jobs:
           build-mode: manual
 
       - name: Build
-        run: ./gradlew :app:assembleDebug
+        run: ./gradlew clean :app:assembleDebug
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
