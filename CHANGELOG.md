@@ -1,3 +1,20 @@
+## [1.1.0-dev.2](https://github.com/skynight137/aurora-eq/compare/v1.1.0-dev.1...v1.1.0-dev.2) (2026-12-30)
+
+### Features
+
+* **automation:** exported preset/EQ broadcast intents ([577e8d4](https://github.com/skynight137/aurora-eq/commit/577e8d4ab1c58a6697555031daae9c57df1f6b06))
+* **presets:** automatic output-device and per-app profiles ([930e761](https://github.com/skynight137/aurora-eq/commit/930e76190a503ed329737beeb9a2ee07b62c163b))
+* Quick Settings tile and home-screen widget EQ toggle ([c1192ae](https://github.com/skynight137/aurora-eq/commit/c1192ae1ec102fb337454cb6b6b69b056839412e))
+* **settings:** real check-for-updates via GitHub Releases API ([7ab39e4](https://github.com/skynight137/aurora-eq/commit/7ab39e4bfe38c79c4e37ad178dacf95bc5faee7e))
+
+### Bug Fixes
+
+* **automation:** cast application context directly ([53f6b1a](https://github.com/skynight137/aurora-eq/commit/53f6b1a867282b2c2347a45c53d385fc86017008))
+* **automation:** parenthesize application cast ([0b14500](https://github.com/skynight137/aurora-eq/commit/0b1450067a20b9cd1ceea8d331e9fa0c56b3892f))
+* drop theme tint attr from tile icon vector ([aced207](https://github.com/skynight137/aurora-eq/commit/aced2075b5c80f45a8508ab9cf01dfef09603610))
+* **profiles:** detect playing apps via media sessions, not hidden playback API ([d22abd3](https://github.com/skynight137/aurora-eq/commit/d22abd3f19f30b083719cf3e60d1838c31841261))
+* repair tile icon vector XML ([5804706](https://github.com/skynight137/aurora-eq/commit/5804706a897960fa4cdc8d292d39570c458c14ba))
+
 ## [1.1.0-dev.1](https://github.com/skynight137/aurora-eq/compare/v1.0.2...v1.1.0-dev.1) (2026-12-30)
 
 ### Features
