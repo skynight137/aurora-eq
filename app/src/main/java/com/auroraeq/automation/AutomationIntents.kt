@@ -2,8 +2,8 @@ package com.auroraeq.app.automation
 
 /**
  * Automation broadcast contract (Tasker / MacroDroid / adb). Deliberately tiny surface: apply a
- * named preset, set the EQ stage on/off, or toggle it. Nothing here can read presets, change
- * gains, or touch any other stage — see README "Automation intents".
+ * named preset, set the EQ stage on/off, or toggle it. Nothing here can read presets, change gains,
+ * or touch any other stage — see README "Automation intents".
  */
 object AutomationIntents {
     const val ACTION_APPLY_PRESET = "com.auroraeq.app.APPLY_PRESET"
@@ -23,10 +23,10 @@ sealed interface AutomationCommand {
 }
 
 /**
- * Pure intent parsing, separated from the receiver so it is unit-testable without Android.
- * [extras] values are whatever the sender put in: Boolean for `enabled` from Tasker, but adb
- * `--ez` also delivers Boolean; a String "true"/"false" is accepted too since some automation
- * apps only send strings. Unknown actions and missing/blank extras parse to null (ignored).
+ * Pure intent parsing, separated from the receiver so it is unit-testable without Android. [extras]
+ * values are whatever the sender put in: Boolean for `enabled` from Tasker, but adb `--ez` also
+ * delivers Boolean; a String "true"/"false" is accepted too since some automation apps only send
+ * strings. Unknown actions and missing/blank extras parse to null (ignored).
  */
 fun parseAutomationCommand(action: String?, extras: Map<String, Any?>): AutomationCommand? =
     when (action) {

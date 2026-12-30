@@ -24,13 +24,13 @@ class AutomationIntentsTest {
             parseAutomationCommand(
                 AutomationIntents.ACTION_APPLY_PRESET,
                 mapOf(AutomationIntents.EXTRA_PRESET_NAME to "   "),
-            )
+            ),
         )
         assertNull(
             parseAutomationCommand(
                 AutomationIntents.ACTION_APPLY_PRESET,
                 mapOf(AutomationIntents.EXTRA_PRESET_NAME to 42),
-            )
+            ),
         )
     }
 
@@ -59,7 +59,7 @@ class AutomationIntentsTest {
             parseAutomationCommand(
                 AutomationIntents.ACTION_SET_EQ_ENABLED,
                 mapOf(AutomationIntents.EXTRA_ENABLED to "yes"),
-            )
+            ),
         )
     }
 

@@ -19,8 +19,7 @@ class AutomationReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val extras =
-            intent.extras?.keySet()?.associateWith { key -> intent.extras?.get(key) }
-                ?: emptyMap()
+            intent.extras?.keySet()?.associateWith { key -> intent.extras?.get(key) } ?: emptyMap()
         val command = parseAutomationCommand(intent.action, extras)
         if (command == null) {
             AppLog.w(TAG, "Ignored automation intent action=${intent.action}")
