@@ -213,7 +213,7 @@ dependencies {
     // classpath; without it, PresetStore's JSONArray/JSONObject calls would
     // hit android.jar's stub bodies and throw at runtime under plain `test`.
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.json:json:20260814")
+    testImplementation("org.json:json:20261213")
     // Robolectric simulates the Android framework on the JVM (real
     // SharedPreferences/Context/Toast behavior via shadow classes) so the
     // Toast error-reporting pipeline (see
