@@ -18,11 +18,11 @@ fun toggledEqEnabled(current: Boolean): Boolean = !current
 fun eqStateLabel(enabled: Boolean): String = if (enabled) "EQ On" else "EQ Off"
 
 /**
- * Home-screen widget: shows the EQ stage state, toggles it, and opens the app. There is no
- * tracked "active preset" in the domain model (applying a preset overwrites the live chain), so
- * the widget deliberately shows EQ on/off instead of inventing a preset name. Toggling goes
- * through [com.auroraeq.app.data.repository.EqRepository.setEqEnabled], the same funnel as the
- * in-app switch.
+ * Home-screen widget: shows the EQ stage state, toggles it, and opens the app. There is no tracked
+ * "active preset" in the domain model (applying a preset overwrites the live chain), so the widget
+ * deliberately shows EQ on/off instead of inventing a preset name. Toggling goes through
+ * [com.auroraeq.app.data.repository.EqRepository.setEqEnabled], the same funnel as the in-app
+ * switch.
  */
 class EqWidgetProvider : AppWidgetProvider() {
 
@@ -49,8 +49,7 @@ class EqWidgetProvider : AppWidgetProvider() {
         /** Refreshes every placed widget; called after tile/widget toggles. */
         fun updateAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
-            val ids =
-                manager.getAppWidgetIds(ComponentName(context, EqWidgetProvider::class.java))
+            val ids = manager.getAppWidgetIds(ComponentName(context, EqWidgetProvider::class.java))
             ids.forEach { id -> updateWidget(context, manager, id) }
         }
 

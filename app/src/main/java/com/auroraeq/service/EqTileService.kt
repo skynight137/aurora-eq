@@ -10,11 +10,12 @@ import com.auroraeq.app.widget.eqStateLabel
 import com.auroraeq.app.widget.toggledEqEnabled
 
 /**
- * Quick Settings tile toggling the 31-band EQ stage ([com.auroraeq.app.domain.model.EqState.enabled])
- * through the same [com.auroraeq.app.data.repository.EqRepository] funnel every slider uses, so the
- * engine apply + persistence path is identical to toggling EQ inside the app. Other stages
- * (preamp, shelves, limiter, spatial) are untouched — this is an EQ bypass, not a chain kill
- * switch. Runs in the app process, so the repository singleton on [EqApplication] is the live one.
+ * Quick Settings tile toggling the 31-band EQ stage
+ * ([com.auroraeq.app.domain.model.EqState.enabled]) through the same
+ * [com.auroraeq.app.data.repository.EqRepository] funnel every slider uses, so the engine apply +
+ * persistence path is identical to toggling EQ inside the app. Other stages (preamp, shelves,
+ * limiter, spatial) are untouched — this is an EQ bypass, not a chain kill switch. Runs in the app
+ * process, so the repository singleton on [EqApplication] is the live one.
  */
 class EqTileService : TileService() {
 
