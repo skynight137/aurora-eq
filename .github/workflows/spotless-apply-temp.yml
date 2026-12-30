@@ -1,0 +1,33 @@
+name: Spotless apply temp
+
+on:
+  push:
+    branches:
+      - 'ci/spotless-unit-test-gate'
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ci/spotless-unit-test-gate
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '24'
+          cache: gradle
+      - name: spotlessApply
+        run: ./gradlew spotlessApply
+      - name: Commit formatting
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --stat
+          git commit -m "style: apply spotless ktfmt baseline" || echo "nothing to commit"
+          git push
