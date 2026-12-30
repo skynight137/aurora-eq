@@ -31,8 +31,8 @@ import com.auroraeq.app.presentation.theme.GlassButton
 import com.auroraeq.app.presentation.theme.GlassColors
 import com.auroraeq.app.presentation.theme.GlassPanel
 import com.auroraeq.app.util.AppLog
-import com.auroraeq.app.util.buildLogShareIntent
 import com.auroraeq.app.util.UpdateCheckResult
+import com.auroraeq.app.util.buildLogShareIntent
 import com.auroraeq.app.util.buildReleasePageIntent
 import com.auroraeq.app.util.checkForUpdate
 import kotlinx.coroutines.launch

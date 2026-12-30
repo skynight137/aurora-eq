@@ -59,7 +59,10 @@ class UpdateCheckerTest {
             evaluateUpdate("1.1.0-dev.1", latest),
         )
         assertEquals(UpdateCheckResult.UpToDate("1.1.0"), evaluateUpdate("1.1.0", latest))
-        assertEquals(UpdateCheckResult.UpToDate("1.2.0-dev.1"), evaluateUpdate("1.2.0-dev.1", latest))
+        assertEquals(
+            UpdateCheckResult.UpToDate("1.2.0-dev.1"),
+            evaluateUpdate("1.2.0-dev.1", latest),
+        )
         assertEquals(UpdateCheckResult.Failed, evaluateUpdate("1.0.2", null))
     }
 }

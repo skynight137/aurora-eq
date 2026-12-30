@@ -7,11 +7,11 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /**
- * Manual update check against the GitHub Releases API — the only network call Aurora EQ ever
- * makes, and only when the user taps "Check for updates" in Settings. Nothing is sent besides the
- * request itself (no account, no identifiers beyond the standard HTTP headers); the response is
- * used solely to compare the latest stable tag with the installed version. Downloading and
- * installing stay manual on the release page.
+ * Manual update check against the GitHub Releases API — the only network call Aurora EQ ever makes,
+ * and only when the user taps "Check for updates" in Settings. Nothing is sent besides the request
+ * itself (no account, no identifiers beyond the standard HTTP headers); the response is used solely
+ * to compare the latest stable tag with the installed version. Downloading and installing stay
+ * manual on the release page.
  */
 const val LATEST_RELEASE_API_URL =
     "https://api.github.com/repos/skynight137/aurora-eq/releases/latest"
@@ -29,20 +29,19 @@ sealed interface UpdateCheckResult {
  * Parses a GitHub "latest release" JSON body into (tag, html_url), or null when the body is not a
  * usable release object. Pure so it is unit-testable without network.
  */
-fun parseLatestRelease(json: String): Pair<String, String>? =
-    runCatching {
-            val obj = JSONObject(json)
-            val tag = obj.optString("tag_name").trim()
-            val url = obj.optString("html_url").trim()
-            if (tag.isEmpty() || url.isEmpty()) null else tag to url
-        }
-        .getOrNull()
+fun parseLatestRelease(json: String): Pair<String, String>? = runCatching {
+    val obj = JSONObject(json)
+    val tag = obj.optString("tag_name").trim()
+    val url = obj.optString("html_url").trim()
+    if (tag.isEmpty() || url.isEmpty()) null else tag to url
+}
+    .getOrNull()
 
 /**
- * Compares two semver-ish versions ("1.1.0", "v1.1.0-dev.1"): negative when [a] is older, zero
- * when equal, positive when newer. A prerelease is older than the stable release with the same
- * core version (1.1.0-dev.1 < 1.1.0), and prerelease identifiers compare numerically where
- * possible (dev.2 > dev.1). Unparseable input compares as 0.0.0.
+ * Compares two semver-ish versions ("1.1.0", "v1.1.0-dev.1"): negative when [a] is older, zero when
+ * equal, positive when newer. A prerelease is older than the stable release with the same core
+ * version (1.1.0-dev.1 < 1.1.0), and prerelease identifiers compare numerically where possible
+ * (dev.2 > dev.1). Unparseable input compares as 0.0.0.
  */
 fun compareVersions(a: String, b: String): Int {
     val (coreA, preA) = splitVersion(a)
@@ -92,25 +91,23 @@ fun evaluateUpdate(currentVersion: String, latest: Pair<String, String>?): Updat
 /** Fetches the latest stable release and evaluates it against [currentVersion]. */
 suspend fun checkForUpdate(currentVersion: String): UpdateCheckResult =
     withContext(Dispatchers.IO) {
-        val body =
-            runCatching {
-                    val connection =
-                        URL(LATEST_RELEASE_API_URL).openConnection() as HttpURLConnection
-                    connection.connectTimeout = 10_000
-                    connection.readTimeout = 10_000
-                    connection.setRequestProperty("Accept", "application/vnd.github+json")
-                    connection.setRequestProperty("User-Agent", "AuroraEQ-Android")
-                    try {
-                        if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-                            null
-                        } else {
-                            connection.inputStream.bufferedReader().use { it.readText() }
-                        }
-                    } finally {
-                        connection.disconnect()
-                    }
+        val body = runCatching {
+            val connection = URL(LATEST_RELEASE_API_URL).openConnection() as HttpURLConnection
+            connection.connectTimeout = 10_000
+            connection.readTimeout = 10_000
+            connection.setRequestProperty("Accept", "application/vnd.github+json")
+            connection.setRequestProperty("User-Agent", "AuroraEQ-Android")
+            try {
+                if (connection.responseCode != HttpURLConnection.HTTP_OK) {
+                    null
+                } else {
+                    connection.inputStream.bufferedReader().use { it.readText() }
                 }
-                .getOrNull()
+            } finally {
+                connection.disconnect()
+            }
+        }
+            .getOrNull()
         if (body == null) UpdateCheckResult.Failed
         else evaluateUpdate(currentVersion, parseLatestRelease(body))
     }
