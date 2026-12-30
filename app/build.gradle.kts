@@ -8,6 +8,7 @@ plugins {
 android {
     namespace = "com.auroraeq.app"
     compileSdk = 37
+    compileSdkMinor = 2
 
     val releaseRepository =
         providers.gradleProperty("release.repository").orElse("skynight137/aurora-eq").get().trim()
