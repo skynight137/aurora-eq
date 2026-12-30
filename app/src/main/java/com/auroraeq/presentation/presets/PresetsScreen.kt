@@ -44,7 +44,6 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.auroraeq.app.domain.autoeq.looksLikeAutoEq
 import com.auroraeq.app.domain.model.Preset
-import com.auroraeq.app.domain.profile.OutputCategory
 import com.auroraeq.app.presentation.eq.EqViewModel
 import com.auroraeq.app.presentation.theme.GlassButton
 import com.auroraeq.app.presentation.theme.GlassColors
@@ -416,15 +415,14 @@ private fun NamePromptDialog(
 }
 
 /**
- * Automatic profiles: assign a preset per output category and per detected-playing app. App profile
- * wins over output profile. "Detected playing" is exactly that — Android reports the app is
- * playing; whether the session-0 chain reaches that app depends on the device (see Settings).
+ * Automatic profiles: assign a preset per detected-playing app. "Detected playing" is exactly that
+ * — Android reports the app is playing; whether the session-0 chain reaches that app depends on the
+ * device (see Settings).
  */
 @Composable
 private fun AutoProfilesSection(viewModel: EqViewModel, presets: List<Preset>) {
     val rules by viewModel.autoProfileRules.collectAsState()
     val detectedApps by viewModel.detectedApps.collectAsState()
-    val currentOutput by viewModel.currentOutput.collectAsState()
     val activePackages by viewModel.activePackages.collectAsState()
     val appDetectionAccess by viewModel.appDetectionAccess.collectAsState()
     val context = LocalContext.current
@@ -440,32 +438,13 @@ private fun AutoProfilesSection(viewModel: EqViewModel, presets: List<Preset>) {
         fontWeight = FontWeight.Bold,
     )
     Text(
-        "Apply a preset automatically when the output changes or an assigned app starts " +
-            "playing. An app profile wins over an output profile. Apps below are detected " +
+        "Apply a preset automatically when an assigned app starts playing. Apps " +
+            "below are detected " +
             "playing — that does not prove the EQ reaches that app on this device.",
         color = GlassColors.TextSecondary,
         fontSize = 13.sp,
         lineHeight = 18.sp,
     )
-
-    GlassPanel(modifier = Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(
-                "Output device" + (currentOutput?.let { " (now: ${it.label})" } ?: ""),
-                color = GlassColors.TextPrimary,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-            )
-            OutputCategory.entries.forEach { category ->
-                ProfileAssignRow(
-                    title = category.label,
-                    presets = presets,
-                    selectedPresetId = rules.outputPresets[category],
-                    onSelect = { presetId -> viewModel.setOutputProfile(category, presetId) },
-                )
-            }
-        }
-    }
 
     GlassPanel(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

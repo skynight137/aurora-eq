@@ -7,40 +7,21 @@ import org.junit.Test
 class AutoProfileTest {
 
     private val rules =
-        AutoProfileRules(
-            outputPresets =
-                mapOf(
-                    OutputCategory.SPEAKER to "speaker-preset",
-                    OutputCategory.BLUETOOTH_USB to "bt-preset",
-                ),
-            appPresets = mapOf("com.spotify.music" to "spotify-preset"),
-        )
+        AutoProfileRules(appPresets = mapOf("com.spotify.music" to "spotify-preset"))
     private val valid = setOf("speaker-preset", "bt-preset", "spotify-preset")
 
     @Test
-    fun `app profile wins over output profile`() {
-        val resolved =
-            resolveAutoPreset(
-                rules,
-                OutputCategory.BLUETOOTH_USB,
-                listOf("com.spotify.music"),
-                valid,
-            )
+    fun `assigned app preset resolves`() {
+        val resolved = resolveAutoPreset(rules, listOf("com.spotify.music"), valid)
 
         assertEquals("spotify-preset", resolved)
     }
 
     @Test
-    fun `output profile applies when no assigned app is playing`() {
-        val resolved =
-            resolveAutoPreset(
-                rules,
-                OutputCategory.BLUETOOTH_USB,
-                listOf("com.google.android.youtube"),
-                valid,
-            )
+    fun `no assigned app playing resolves null`() {
+        val resolved = resolveAutoPreset(rules, listOf("com.google.android.youtube"), valid)
 
-        assertEquals("bt-preset", resolved)
+        assertNull(resolved)
     }
 
     @Test
@@ -57,7 +38,6 @@ class AutoProfileTest {
         val resolved =
             resolveAutoPreset(
                 twoApps,
-                OutputCategory.SPEAKER,
                 listOf("com.example.player", "com.spotify.music"),
                 valid,
             )
@@ -67,18 +47,10 @@ class AutoProfileTest {
 
     @Test
     fun `deleted preset assignments are ignored`() {
-        val resolved =
-            resolveAutoPreset(
-                rules,
-                OutputCategory.BLUETOOTH_USB,
-                listOf("com.spotify.music"),
-                valid - "spotify-preset",
-            )
-
-        assertEquals("bt-preset", resolved)
         assertNull(
-            resolveAutoPreset(rules, OutputCategory.WIRED, emptyList(), valid),
+            resolveAutoPreset(rules, listOf("com.spotify.music"), valid - "spotify-preset"),
         )
+        assertNull(resolveAutoPreset(rules, emptyList(), valid))
     }
 
     @Test

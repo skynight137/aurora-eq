@@ -1,21 +1,14 @@
 package com.auroraeq.app.domain.profile
 
 /**
- * Automatic preset profiles: a preset can be assigned to an output-device category and/or to an app
- * package, and is applied automatically when that output becomes active or that app starts
- * playback.
+ * Automatic preset profiles: a preset can be assigned to an app package and is applied
+ * automatically when that app starts playback.
  *
  * Honesty boundary (same as the session-0 coverage note): app detection comes from media sessions
  * (notification-listener access) — it proves an app is *playing*, not that the session-0 effect
  * chain actually reaches that app's audio on this device. The UI labels it "detected playing" for
  * exactly that reason.
  */
-enum class OutputCategory(val label: String) {
-    SPEAKER("Speaker"),
-    WIRED("Wired headset"),
-    BLUETOOTH_USB("Bluetooth / USB"),
-}
-
 /** An app seen playing audio, remembered so the user can assign it a preset later. */
 data class DetectedApp(
     val packageName: String,
@@ -23,24 +16,21 @@ data class DetectedApp(
     val lastSeenMs: Long,
 )
 
-/** User assignments: output category -> preset id, package name -> preset id. */
+/** User assignments: package name -> preset id. */
 data class AutoProfileRules(
-    val outputPresets: Map<OutputCategory, String> = emptyMap(),
     val appPresets: Map<String, String> = emptyMap(),
 ) {
     val isEmpty: Boolean
-        get() = outputPresets.isEmpty() && appPresets.isEmpty()
+        get() = appPresets.isEmpty()
 }
 
 /**
- * Picks the preset that should be live right now. An app profile wins over an output profile: the
- * most recently started playing app with an assigned (still existing) preset decides; otherwise the
- * current output category's preset; otherwise null (leave the live chain untouched — auto profiles
- * never force a change when nothing matches).
+ * Picks the preset that should be live right now: the most recently started playing app with an
+ * assigned (still existing) preset decides; otherwise null (leave the live chain untouched — auto
+ * profiles never force a change when nothing matches).
  */
 fun resolveAutoPreset(
     rules: AutoProfileRules,
-    currentOutput: OutputCategory?,
     activePackagesMostRecentFirst: List<String>,
     validPresetIds: Set<String>,
 ): String? {
@@ -48,16 +38,14 @@ fun resolveAutoPreset(
         val presetId = rules.appPresets[packageName]
         if (presetId != null && presetId in validPresetIds) return presetId
     }
-    val outputPreset = currentOutput?.let { rules.outputPresets[it] }
-    return outputPreset?.takeIf { it in validPresetIds }
+    return null
 }
 
 /**
- * Debounce + no-repeat gate in front of auto-apply. Output/app events can flap (Bluetooth
- * reconnect, track changes, short notification sounds), so a target change inside [debounceMs] of
- * the last apply is deferred, not dropped: the caller schedules a tick after the window and
- * [onTick] then applies the latest pending target. Applying the preset that is already live is
- * always a no-op.
+ * Debounce + no-repeat gate in front of auto-apply. App events can flap (track changes, short
+ * notification sounds), so a target change inside [debounceMs] of the last apply is deferred, not
+ * dropped: the caller schedules a tick after the window and [onTick] then applies the latest
+ * pending target. Applying the preset that is already live is always a no-op.
  */
 class AutoProfileDecider(private val debounceMs: Long = DEFAULT_DEBOUNCE_MS) {
 

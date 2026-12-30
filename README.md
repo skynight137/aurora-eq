@@ -27,9 +27,8 @@ exports a preset or app log.
 - Import [AutoEq](https://github.com/jaakkopasanen/AutoEq) headphone correction
   presets (ParametricEQ or GraphicEQ text), converted onto the 31-band EQ with
   the AutoEq preamp kept for headroom.
-- Automatic profiles: assign a preset per output category (speaker, wired,
-  Bluetooth/USB) and per app detected playing (media session, needs notification access); the app profile
-  wins, applied with debounce when output or playing app changes.
+- Automatic profiles: assign a preset per app detected playing (media session,
+  needs notification access), applied with debounce when the playing app changes.
 - Toggle the EQ stage from a Quick Settings tile or home-screen widget without
   opening the app.
 - Persist the live signal-chain configuration locally in app storage.

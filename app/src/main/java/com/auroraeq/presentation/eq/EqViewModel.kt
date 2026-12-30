@@ -74,20 +74,14 @@ class EqViewModel(application: Application) : AndroidViewModel(application) {
     fun importAutoEqPreset(text: String, name: String): String? =
         repository.importAutoEqPreset(text, name)
 
-    // Automatic output/app profiles
+    // Automatic app profiles
     val autoProfileRules = repository.autoProfileRules
     val detectedApps = repository.detectedApps
-    val currentOutput = repository.currentOutput
     val activePackages = repository.activePackages
     val appDetectionAccess = repository.appDetectionAccess
 
     fun refreshProfileWatcher() =
         (getApplication<Application>() as EqApplication).refreshProfileWatcher()
-
-    fun setOutputProfile(
-        category: com.auroraeq.app.domain.profile.OutputCategory,
-        presetId: String?,
-    ) = repository.setOutputProfile(category, presetId)
 
     fun setAppProfile(packageName: String, presetId: String?) =
         repository.setAppProfile(packageName, presetId)
