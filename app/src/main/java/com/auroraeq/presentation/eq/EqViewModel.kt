@@ -71,6 +71,9 @@ class EqViewModel(application: Application) : AndroidViewModel(application) {
 
     fun importPresets(json: String): Int = repository.importPresets(json)
 
+    fun importAutoEqPreset(text: String, name: String): String? =
+        repository.importAutoEqPreset(text, name)
+
     /**
      * One-shot user-facing error messages (engine/persistence failures) — see
      * [com.auroraeq.app.data.repository.EqRepository.errorEvents]. `AppNavigation` collects this

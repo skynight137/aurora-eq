@@ -24,6 +24,9 @@ exports a preset or app log.
   and device capability status in Settings, with a resume action when needed.
 - Save, rename, delete, apply, share, import, and export full signal-chain JSON
   presets.
+- Import [AutoEq](https://github.com/jaakkopasanen/AutoEq) headphone correction
+  presets (ParametricEQ or GraphicEQ text), converted onto the 31-band EQ with
+  the AutoEq preamp kept for headroom.
 - Persist the live signal-chain configuration locally in app storage.
 - Export the local app-owned log for troubleshooting; it is not uploaded
   automatically.

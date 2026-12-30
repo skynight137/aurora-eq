@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
+import com.auroraeq.app.domain.autoeq.looksLikeAutoEq
 import com.auroraeq.app.domain.model.Preset
 import com.auroraeq.app.presentation.eq.EqViewModel
 import com.auroraeq.app.presentation.theme.GlassButton
@@ -114,6 +115,28 @@ fun PresetsScreen(viewModel: EqViewModel) {
                     .show()
                 return@rememberLauncherForActivityResult
             }
+            // AutoEq exports are plain text, not Aurora EQ JSON — route them
+            // to the AutoEq importer, named after the picked file (usually
+            // the headphone model). JSON import stays the default path.
+            if (looksLikeAutoEq(json)) {
+                val name =
+                    displayName(context, uri)
+                        ?.substringBeforeLast('.')
+                        ?.replace(Regex("""(?i)\s*(ParametricEQ|GraphicEQ)\s*$"""), "")
+                        ?.trim()
+                        .orEmpty()
+                        .ifEmpty { "AutoEq preset" }
+                val saved = viewModel.importAutoEqPreset(json, name)
+                if (saved != null) {
+                    Toast.makeText(
+                            context,
+                            "Imported AutoEq preset \"$saved\".",
+                            Toast.LENGTH_SHORT,
+                        )
+                        .show()
+                }
+                return@rememberLauncherForActivityResult
+            }
             val count = viewModel.importPresets(json)
             if (count > 0) {
                 Toast.makeText(context, "Imported $count preset(s).", Toast.LENGTH_SHORT).show()
@@ -168,7 +191,9 @@ fun PresetsScreen(viewModel: EqViewModel) {
                 "preset, and load it back later. Loading a preset replaces your current " +
                 "settings; it doesn't create a separate mode. Share a single preset, or " +
                 "export/import all of them as a backup file, using the icons above and on " +
-                "each preset below.",
+                "each preset below. The import icon also accepts AutoEq headphone " +
+                "correction files (ParametricEQ or GraphicEQ text), converted onto the " +
+                "31-band EQ with their preamp kept.",
             color = GlassColors.TextSecondary,
             fontSize = 13.sp,
             lineHeight = 18.sp,
@@ -286,6 +311,16 @@ fun PresetsScreen(viewModel: EqViewModel) {
         )
     }
 }
+
+/** Display name of a picked document, or null when the provider doesn't report one. */
+private fun displayName(context: Context, uri: android.net.Uri): String? = runCatching {
+    context.contentResolver
+        .query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+        ?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0) else null
+        }
+}
+    .getOrNull()
 
 /**
  * Writes [json] (one preset's [com.auroraeq.app.data.store.presetToJson] shape) to this app's
