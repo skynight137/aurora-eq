@@ -75,6 +75,12 @@ service. The audio permission is required for Android to create the platform
 effects used by the processing chain. It does not request an
 Accessibility Service and does not read screen text or collect personal data.
 
+The `INTERNET` permission is used for exactly one thing: when the user taps
+**Check for updates** in Settings, the app queries the GitHub Releases API
+(`api.github.com/repos/skynight137/aurora-eq/releases/latest`) once to compare
+the latest stable version with the installed one. No other feature uses the
+network, nothing is checked in the background, and no personal data is sent.
+
 Preset JSON files exported through Android's file picker contain audio-stage
 settings. Protect exported files if they contain sensitive listening
 configuration.
@@ -156,8 +162,9 @@ The release pipeline:
 4. Publishes the APK, detached signature, and release metadata to GitHub.
 
 The app does not contain an automatic updater. The **Check for updates** action
-opens the Aurora EQ GitHub Releases page, where users choose an APK and install
-it manually. [Obtainium](https://github.com/ImranR98/Obtainium) users can add
+in Settings queries the GitHub Releases API once and reports whether a newer
+stable version exists; downloading and installing stay manual on the Aurora EQ
+GitHub Releases page. [Obtainium](https://github.com/ImranR98/Obtainium) users can add
 this repository (`https://github.com/skynight137/aurora-eq`) as a GitHub source;
 release APK assets are named `AuroraEQ-<version>.apk`. `app-release.json` is published metadata for release tooling and
 distribution records; the app does not fetch or parse it.
