@@ -1,10 +1,10 @@
 {
-  "created_at": "2026-08-19T09:22:03.682Z",
-  "version": "1.0.2-dev.2",
-  "description": "AuroraEQ 1.0.2-dev.2 development release.",
-  "download_url": "https://github.com/skynight137/aurora-eq/releases/download/v1.0.2-dev.2/AuroraEQ-1.0.2-dev.2.apk",
-  "signature_download_url": "https://github.com/skynight137/aurora-eq/releases/download/v1.0.2-dev.2/AuroraEQ-1.0.2-dev.2.apk.asc",
+  "created_at": "2026-12-30T03:41:30.137Z",
+  "version": "1.0.2",
+  "description": "AuroraEQ 1.0.2 stable release.",
+  "download_url": "https://github.com/skynight137/aurora-eq/releases/download/v1.0.2/AuroraEQ-1.0.2.apk",
+  "signature_download_url": "https://github.com/skynight137/aurora-eq/releases/download/v1.0.2/AuroraEQ-1.0.2.apk.asc",
   "signature_key_fingerprint": "384AF0D568380F237C0C4813E43BF7291B1BBB90",
-  "sha256": "b65b6c746162203a9b2675f23f863848e396005aabd6a13abd7cc0b0e5eed4d6",
-  "size_bytes": 1607647
+  "sha256": "30443a5a220d7c3ed2a7738c733323541d4ba59ecd414a4f9ee7da346e1a40d4",
+  "size_bytes": 1655351
 }
