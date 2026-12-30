@@ -6,6 +6,7 @@ import com.auroraeq.app.data.store.PresetStore
 import com.auroraeq.app.data.store.parseImportedPresetsJson
 import com.auroraeq.app.data.store.presetToJson
 import com.auroraeq.app.data.store.presetsToJson
+import com.auroraeq.app.domain.autoeq.parseAutoEq
 import com.auroraeq.app.domain.model.EqChannelState
 import com.auroraeq.app.domain.model.EqLimits
 import com.auroraeq.app.domain.model.EqUiState
@@ -165,6 +166,32 @@ class EqRepository(private val chainStore: ChainStore, private val presetStore: 
             _presets.update { it + toAdd }
             presetStore.savePresets(_presets.value)
             toAdd.size
+        }
+
+    /**
+     * Imports one AutoEq headphone-correction preset (ParametricEQ or GraphicEQ text, see
+     * [parseAutoEq]) as a new named preset. The parametric curve is approximated onto the 31-band
+     * graphic EQ; the AutoEq preamp is kept for headroom. Returns the saved preset's name, or null
+     * when [raw] is not a usable AutoEq export (also reported via [errorEvents]).
+     */
+    fun importAutoEqPreset(raw: String, name: String): String? =
+        synchronized(lock) {
+            val autoEq = parseAutoEq(raw)
+            if (autoEq == null) {
+                _errorEvents.tryEmit("That file is not a usable AutoEq preset.")
+                return@synchronized null
+            }
+            val takenNames = _presets.value.mapTo(mutableSetOf()) { it.name }
+            val unique = uniqueName(name.trim().ifEmpty { "AutoEq preset" }, takenNames)
+            val preset =
+                Preset(
+                    id = UUID.randomUUID().toString(),
+                    name = unique,
+                    chain = autoEq.toSignalChain(),
+                )
+            _presets.update { it + preset }
+            presetStore.savePresets(_presets.value)
+            unique
         }
 
     /**
