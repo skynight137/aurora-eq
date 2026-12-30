@@ -26,7 +26,7 @@ class AutomationReceiver : BroadcastReceiver() {
             return
         }
 
-        val repository = context.applicationContext as EqApplication.eqRepository
+        val repository = (context.applicationContext as EqApplication).eqRepository
         when (command) {
             is AutomationCommand.ApplyPreset -> {
                 val applied = repository.applyPresetByName(command.presetName)
