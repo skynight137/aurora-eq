@@ -1,0 +1,28 @@
+name: Spotless apply temp
+on:
+  push:
+    branches:
+      - 'feat/check-update'
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: feat/check-update
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '24'
+          cache: gradle
+      - run: ./gradlew spotlessApply
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A ':!gradlew.bat'
+          git diff --cached --stat
+          git commit -m "style: apply ktfmt" || echo "nothing to commit"
+          git push
