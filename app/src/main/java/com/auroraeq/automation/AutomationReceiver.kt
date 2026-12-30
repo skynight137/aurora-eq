@@ -3,7 +3,7 @@ package com.auroraeq.app.automation
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import com.auroraeq.app.asEqApplication
+import com.auroraeq.app.EqApplication
 import com.auroraeq.app.util.AppLog
 
 /**
@@ -26,7 +26,7 @@ class AutomationReceiver : BroadcastReceiver() {
             return
         }
 
-        val repository = context.applicationContext.asEqApplication().eqRepository
+        val repository = context.applicationContext as EqApplication.eqRepository
         when (command) {
             is AutomationCommand.ApplyPreset -> {
                 val applied = repository.applyPresetByName(command.presetName)
