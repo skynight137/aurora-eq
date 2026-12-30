@@ -17,6 +17,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -31,13 +32,19 @@ import com.auroraeq.app.presentation.theme.GlassColors
 import com.auroraeq.app.presentation.theme.GlassPanel
 import com.auroraeq.app.util.AppLog
 import com.auroraeq.app.util.buildLogShareIntent
+import com.auroraeq.app.util.UpdateCheckResult
 import com.auroraeq.app.util.buildReleasePageIntent
+import com.auroraeq.app.util.checkForUpdate
+import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(viewModel: EqViewModel) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
     var showResetDialog by remember { mutableStateOf(false) }
+    var updateChecking by remember { mutableStateOf(false) }
+    var updateResult by remember { mutableStateOf<UpdateCheckResult?>(null) }
+    val scope = rememberCoroutineScope()
 
     Column(
         modifier =
@@ -148,28 +155,66 @@ fun SettingsScreen(viewModel: EqViewModel) {
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    "Check the Aurora EQ release page for the latest APK. Updates are installed " +
-                        "manually so Android keeps the install under your control.",
+                    "Installed version ${BuildConfig.VERSION_NAME}. Checking queries the " +
+                        "GitHub Releases API once, only when you tap the button — nothing " +
+                        "else in the app uses the network. Updates are downloaded and " +
+                        "installed manually so Android keeps the install under your control.",
                     color = GlassColors.TextSecondary,
                     fontSize = 13.sp,
                 )
                 GlassButton(
-                    label = "Check for updates",
+                    label = if (updateChecking) "Checking…" else "Check for updates",
+                    enabled = !updateChecking,
                     onClick = {
-                        try {
-                            context.startActivity(
-                                buildReleasePageIntent(BuildConfig.RELEASE_PAGE_URL),
-                            )
-                        } catch (_: Exception) {
-                            Toast.makeText(
-                                    context,
-                                    "Could not open the Aurora EQ release page.",
-                                    Toast.LENGTH_LONG,
-                                )
-                                .show()
+                        updateChecking = true
+                        updateResult = null
+                        scope.launch {
+                            updateResult = checkForUpdate(BuildConfig.VERSION_NAME)
+                            updateChecking = false
                         }
                     },
                 )
+                when (val result = updateResult) {
+                    is UpdateCheckResult.UpToDate ->
+                        Text(
+                            "You're up to date (${result.currentVersion}).",
+                            color = GlassColors.Cyan,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    is UpdateCheckResult.UpdateAvailable -> {
+                        Text(
+                            "Update available: v${result.latestVersion}",
+                            color = GlassColors.Cyan,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        GlassButton(
+                            label = "Open release page",
+                            onClick = {
+                                try {
+                                    context.startActivity(
+                                        buildReleasePageIntent(result.releaseUrl),
+                                    )
+                                } catch (_: Exception) {
+                                    Toast.makeText(
+                                            context,
+                                            "Could not open the Aurora EQ release page.",
+                                            Toast.LENGTH_LONG,
+                                        )
+                                        .show()
+                                }
+                            },
+                        )
+                    }
+                    UpdateCheckResult.Failed ->
+                        Text(
+                            "Update check failed — check your connection and try again.",
+                            color = GlassColors.Danger,
+                            fontSize = 13.sp,
+                        )
+                    null -> {}
+                }
             }
         }
 
