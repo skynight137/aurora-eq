@@ -43,7 +43,7 @@ jobs:
           build-mode: manual
 
       - name: Build
-        run: ./gradlew clean :app:assembleDebug
+        run: ./gradlew clean :app:compileDebugKotlin --no-daemon -Dkotlin.compiler.execution.strategy=in-process
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
