@@ -21,7 +21,6 @@ import com.auroraeq.app.domain.model.SignalChainState
 import com.auroraeq.app.domain.profile.AutoProfileDecider
 import com.auroraeq.app.domain.profile.AutoProfileRules
 import com.auroraeq.app.domain.profile.DetectedApp
-import com.auroraeq.app.domain.profile.OutputCategory
 import com.auroraeq.app.domain.profile.resolveAutoPreset
 import com.auroraeq.app.util.FrameThrottler
 import java.util.UUID
@@ -95,7 +94,7 @@ class EqRepository(
         MutableStateFlow(presetStore.loadPresets(onError = _errorEvents::tryEmit))
     val presets: StateFlow<List<Preset>> = _presets.asStateFlow()
 
-    // ---- Automatic profiles (output device / playing app -> preset) ----
+    // ---- Automatic profiles (playing app -> preset) ----
 
     private val _autoProfileRules =
         MutableStateFlow(autoProfileStore?.loadRules() ?: AutoProfileRules())
@@ -104,9 +103,6 @@ class EqRepository(
     private val _detectedApps =
         MutableStateFlow(autoProfileStore?.loadDetectedApps() ?: emptyList())
     val detectedApps: StateFlow<List<DetectedApp>> = _detectedApps.asStateFlow()
-
-    private val _currentOutput = MutableStateFlow<OutputCategory?>(null)
-    val currentOutput: StateFlow<OutputCategory?> = _currentOutput.asStateFlow()
 
     private val _activePackages = MutableStateFlow<List<String>>(emptyList())
     val activePackages: StateFlow<List<String>> = _activePackages.asStateFlow()
@@ -252,22 +248,6 @@ class EqRepository(
             unique
         }
 
-    /** Assigns [presetId] to [category], or clears the assignment when [presetId] is null. */
-    fun setOutputProfile(category: OutputCategory, presetId: String?) =
-        synchronized(lock) {
-            val next =
-                _autoProfileRules.value.let { rules ->
-                    rules.copy(
-                        outputPresets =
-                            if (presetId == null) rules.outputPresets - category
-                            else rules.outputPresets + (category to presetId),
-                    )
-                }
-            _autoProfileRules.value = next
-            autoProfileStore?.saveRules(next)
-            evaluateAutoProfileLocked()
-        }
-
     /** Assigns [presetId] to [packageName], or clears it when [presetId] is null. */
     fun setAppProfile(packageName: String, presetId: String?) =
         synchronized(lock) {
@@ -281,14 +261,6 @@ class EqRepository(
                 }
             _autoProfileRules.value = next
             autoProfileStore?.saveRules(next)
-            evaluateAutoProfileLocked()
-        }
-
-    /** ProfileWatcher callback: the classified output category changed (or first report). */
-    fun onOutputCategory(category: OutputCategory) =
-        synchronized(lock) {
-            if (_currentOutput.value == category) return@synchronized
-            _currentOutput.value = category
             evaluateAutoProfileLocked()
         }
 
@@ -327,14 +299,13 @@ class EqRepository(
 
     /**
      * Resolves the current auto-profile target and runs it through the debounce/no-repeat decider.
-     * Caller must hold [lock]. App profile wins over output profile ([resolveAutoPreset]).
+     * Caller must hold [lock]. See [resolveAutoPreset].
      */
     private fun evaluateAutoProfileLocked() {
         if (_autoProfileRules.value.isEmpty) return
         val target =
             resolveAutoPreset(
                 rules = _autoProfileRules.value,
-                currentOutput = _currentOutput.value,
                 activePackagesMostRecentFirst = _activePackages.value,
                 validPresetIds = _presets.value.mapTo(mutableSetOf()) { it.id },
             )

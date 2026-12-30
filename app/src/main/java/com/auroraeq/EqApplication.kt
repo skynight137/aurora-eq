@@ -50,12 +50,11 @@ class EqApplication : Application() {
         presetStore = PresetStore(this)
         eqRepository = EqRepository(chainStore, presetStore, AutoProfileStore(this))
 
-        // Automatic output/app profiles: watch output-device and playback
-        // changes for the process lifetime (same lifetime as the chain).
+        // Automatic app profiles: watch playback changes for the process
+        // lifetime (same lifetime as the chain).
         profileWatcher =
             ProfileWatcher(
                 context = this,
-                onOutputCategory = eqRepository::onOutputCategory,
                 onActivePackages = eqRepository::onActivePackages,
                 onDetectedApp = eqRepository::onDetectedApp,
                 onAppDetectionAccess = eqRepository::onAppDetectionAccess,

@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.auroraeq.app.domain.profile.AutoProfileRules
 import com.auroraeq.app.domain.profile.DetectedApp
-import com.auroraeq.app.domain.profile.OutputCategory
 import com.auroraeq.app.util.AppLog
 import org.json.JSONArray
 import org.json.JSONObject
@@ -50,14 +49,6 @@ internal fun autoProfileRulesToJson(rules: AutoProfileRules): String =
     JSONObject()
         .apply {
             put(
-                "output",
-                JSONObject().apply {
-                    rules.outputPresets.forEach { (category, presetId) ->
-                        put(category.name, presetId)
-                    }
-                },
-            )
-            put(
                 "app",
                 JSONObject().apply {
                     rules.appPresets.forEach { (packageName, presetId) ->
@@ -70,18 +61,11 @@ internal fun autoProfileRulesToJson(rules: AutoProfileRules): String =
 
 internal fun parseAutoProfileRulesJson(raw: String): AutoProfileRules = runCatching {
     val obj = JSONObject(raw)
-    val output = mutableMapOf<OutputCategory, String>()
-    obj.optJSONObject("output")?.let { outputObj ->
-        outputObj.keys().forEach { key ->
-            val category = OutputCategory.entries.firstOrNull { it.name == key } ?: return@forEach
-            output[category] = outputObj.getString(key)
-        }
-    }
     val app = mutableMapOf<String, String>()
     obj.optJSONObject("app")?.let { appObj ->
         appObj.keys().forEach { key -> app[key] = appObj.getString(key) }
     }
-    AutoProfileRules(output, app)
+    AutoProfileRules(app)
 }
     .onFailure {
         AppLog.w(TAG, "Corrupt auto-profile rules JSON; falling back to empty", it)
