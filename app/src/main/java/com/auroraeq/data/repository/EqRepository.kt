@@ -68,7 +68,7 @@ class EqRepository(private val chainStore: ChainStore, private val presetStore: 
 
     private val _uiState =
         MutableStateFlow(
-            EqUiState(chain = chainStore.loadChainState(onError = _errorEvents::tryEmit))
+            EqUiState(chain = chainStore.loadChainState(onError = _errorEvents::tryEmit)),
         )
     val uiState: StateFlow<EqUiState> = _uiState.asStateFlow()
 
@@ -259,7 +259,7 @@ class EqRepository(private val chainStore: ChainStore, private val presetStore: 
 
     fun setSubShelfGain(channelIsLeft: Boolean, gainDb: Float) = updateChain {
         it.copy(
-            subShelf = it.subShelf.withGain(channelIsLeft, gainDb.coerceIn(EqLimits.SHELF_GAIN_DB))
+            subShelf = it.subShelf.withGain(channelIsLeft, gainDb.coerceIn(EqLimits.SHELF_GAIN_DB)),
         )
     }
 
@@ -279,7 +279,7 @@ class EqRepository(private val chainStore: ChainStore, private val presetStore: 
 
     fun setAirShelfGain(channelIsLeft: Boolean, gainDb: Float) = updateChain {
         it.copy(
-            airShelf = it.airShelf.withGain(channelIsLeft, gainDb.coerceIn(EqLimits.SHELF_GAIN_DB))
+            airShelf = it.airShelf.withGain(channelIsLeft, gainDb.coerceIn(EqLimits.SHELF_GAIN_DB)),
         )
     }
 
@@ -346,7 +346,7 @@ class EqRepository(private val chainStore: ChainStore, private val presetStore: 
     fun setCompressorThreshold(db: Float) = updateChain {
         it.copy(
             compressor =
-                it.compressor.copy(thresholdDb = db.coerceIn(EqLimits.COMPRESSOR_THRESHOLD_DB))
+                it.compressor.copy(thresholdDb = db.coerceIn(EqLimits.COMPRESSOR_THRESHOLD_DB)),
         )
     }
 
@@ -356,13 +356,14 @@ class EqRepository(private val chainStore: ChainStore, private val presetStore: 
 
     fun setCompressorAttack(ms: Float) = updateChain {
         it.copy(
-            compressor = it.compressor.copy(attackMs = ms.coerceIn(EqLimits.COMPRESSOR_ATTACK_MS))
+            compressor = it.compressor.copy(attackMs = ms.coerceIn(EqLimits.COMPRESSOR_ATTACK_MS)),
         )
     }
 
     fun setCompressorRelease(ms: Float) = updateChain {
         it.copy(
-            compressor = it.compressor.copy(releaseMs = ms.coerceIn(EqLimits.COMPRESSOR_RELEASE_MS))
+            compressor =
+                it.compressor.copy(releaseMs = ms.coerceIn(EqLimits.COMPRESSOR_RELEASE_MS)),
         )
     }
 

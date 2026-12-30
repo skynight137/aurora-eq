@@ -132,7 +132,7 @@ fun AppNavigation() {
     val context = LocalContext.current
     val eqViewModel: EqViewModel =
         viewModel(
-            factory = EqViewModel.factory(context.applicationContext as android.app.Application)
+            factory = EqViewModel.factory(context.applicationContext as android.app.Application),
         )
     val eqUiState by eqViewModel.uiState.collectAsState()
 
@@ -259,7 +259,7 @@ private fun CollapsibleMenuContent(
         modifier =
             Modifier.fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
         CollapsibleGroup(
             group = Group.AUDIO_MANAGEMENT,
@@ -297,7 +297,7 @@ private fun CollapsibleGroup(
         modifier =
             Modifier.fillMaxWidth()
                 .animateContentSize()
-                .background(Color.White.copy(alpha = 0.05f), RoundedCornerShape(14.dp))
+                .background(Color.White.copy(alpha = 0.05f), RoundedCornerShape(14.dp)),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

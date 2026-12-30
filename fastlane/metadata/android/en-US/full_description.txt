@@ -1,0 +1,5 @@
+Aurora EQ is a privacy-first, system-wide Android equalizer. It attaches a configurable processing chain — preamp, HPF, sub shelf, 31-band EQ, air shelf, LPF, compressor, limiter, output gain and spatial processing — to the shared output audio session through a foreground service, using Android's DynamicsProcessing platform effect. No root required.
+
+Each stage can be enabled or bypassed independently, with linked or independent left/right controls. Full signal-chain presets can be saved, renamed, imported and exported as JSON. Audio and preset configuration stay on the device: no account, no tracking, no uploads.
+
+System-wide coverage is best-effort through audio session 0 and varies by device, manufacturer and audio path; calls, system UI sounds and hardware-accelerated paths may not be affected.

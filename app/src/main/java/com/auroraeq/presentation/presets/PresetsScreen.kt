@@ -77,7 +77,7 @@ fun PresetsScreen(viewModel: EqViewModel) {
     // send-to-another-app action rather than a "pick where to save" one).
     val exportAllLauncher =
         rememberLauncherForActivityResult(
-            ActivityResultContracts.CreateDocument("application/json")
+            ActivityResultContracts.CreateDocument("application/json"),
         ) { uri ->
             if (uri == null) return@rememberLauncherForActivityResult
             context.contentResolver.openOutputStream(uri)?.use { out ->
@@ -94,13 +94,12 @@ fun PresetsScreen(viewModel: EqViewModel) {
     val importLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri == null) return@rememberLauncherForActivityResult
-            val json =
-                runCatching {
-                        context.contentResolver.openInputStream(uri)?.use {
-                            readTextUpTo(it, MAX_IMPORT_FILE_BYTES)
-                        }
-                    }
-                    .getOrNull()
+            val json = runCatching {
+                context.contentResolver.openInputStream(uri)?.use {
+                    readTextUpTo(it, MAX_IMPORT_FILE_BYTES)
+                }
+            }
+                .getOrNull()
             if (json == null) {
                 Toast.makeText(
                         context,
@@ -212,7 +211,7 @@ fun PresetsScreen(viewModel: EqViewModel) {
                                 val json =
                                     viewModel.exportPresetJson(preset.id) ?: return@IconButton
                                 sharePreset(context, preset.name, json)
-                            }
+                            },
                         ) {
                             Icon(
                                 Icons.Filled.Share,
@@ -276,7 +275,7 @@ fun PresetsScreen(viewModel: EqViewModel) {
                     onClick = {
                         viewModel.deletePreset(preset.id)
                         deleteTarget = null
-                    }
+                    },
                 ) {
                     Text("Delete", color = GlassColors.Danger)
                 }

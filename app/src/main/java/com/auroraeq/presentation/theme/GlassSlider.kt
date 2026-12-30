@@ -122,7 +122,7 @@ fun GlassVerticalSlider(
                             change.consume()
                         }
                     }
-                }
+                },
         ) {
             androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
                 val trackWidth = 14.dp.toPx()
