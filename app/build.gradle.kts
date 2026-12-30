@@ -8,6 +8,7 @@ plugins {
 android {
     namespace = "com.auroraeq.app"
     compileSdk = 37
+    compileSdkMinor = 2
 
     val releaseRepository =
         providers.gradleProperty("release.repository").orElse("skynight137/aurora-eq").get().trim()
@@ -195,7 +196,7 @@ dependencies {
     // version skew if one Compose module was bumped without the others). No
     // com.google.android.material:material (Views library) dependency — nothing in the
     // codebase imports it (this is a Compose-only UI; verified via grep before removal).
-    implementation(platform("androidx.compose:compose-bom:2026.08.00"))
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
