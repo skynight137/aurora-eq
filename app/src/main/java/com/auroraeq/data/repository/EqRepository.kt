@@ -1,12 +1,21 @@
 package com.auroraeq.app.data.repository
 
+import android.os.Handler
+import android.os.Looper
 import com.auroraeq.app.data.audio.DynamicsEngineManager
+import com.auroraeq.app.data.store.AutoProfileStore
 import com.auroraeq.app.data.store.ChainStore
+import com.auroraeq.app.data.store.MAX_DETECTED_APPS
 import com.auroraeq.app.data.store.PresetStore
 import com.auroraeq.app.data.store.parseImportedPresetsJson
 import com.auroraeq.app.data.store.presetToJson
 import com.auroraeq.app.data.store.presetsToJson
 import com.auroraeq.app.domain.autoeq.parseAutoEq
+import com.auroraeq.app.domain.profile.AutoProfileDecider
+import com.auroraeq.app.domain.profile.AutoProfileRules
+import com.auroraeq.app.domain.profile.DetectedApp
+import com.auroraeq.app.domain.profile.OutputCategory
+import com.auroraeq.app.domain.profile.resolveAutoPreset
 import com.auroraeq.app.domain.model.EqChannelState
 import com.auroraeq.app.domain.model.EqLimits
 import com.auroraeq.app.domain.model.EqUiState
@@ -33,7 +42,11 @@ import kotlinx.coroutines.flow.update
  * no shared "master" flag ever forces a child stage's enabled state (fixes the bug in refactor spec
  * section 4).
  */
-class EqRepository(private val chainStore: ChainStore, private val presetStore: PresetStore) {
+class EqRepository(
+    private val chainStore: ChainStore,
+    private val presetStore: PresetStore,
+    private val autoProfileStore: AutoProfileStore? = null,
+) {
 
     private val engine = DynamicsEngineManager()
 
@@ -82,6 +95,26 @@ class EqRepository(private val chainStore: ChainStore, private val presetStore: 
         MutableStateFlow(presetStore.loadPresets(onError = _errorEvents::tryEmit))
     val presets: StateFlow<List<Preset>> = _presets.asStateFlow()
 
+    // ---- Automatic profiles (output device / playing app -> preset) ----
+
+    private val _autoProfileRules =
+        MutableStateFlow(autoProfileStore?.loadRules() ?: AutoProfileRules())
+    val autoProfileRules: StateFlow<AutoProfileRules> = _autoProfileRules.asStateFlow()
+
+    private val _detectedApps =
+        MutableStateFlow(autoProfileStore?.loadDetectedApps() ?: emptyList())
+    val detectedApps: StateFlow<List<DetectedApp>> = _detectedApps.asStateFlow()
+
+    private val _currentOutput = MutableStateFlow<OutputCategory?>(null)
+    val currentOutput: StateFlow<OutputCategory?> = _currentOutput.asStateFlow()
+
+    private val _activePackages = MutableStateFlow<List<String>>(emptyList())
+    val activePackages: StateFlow<List<String>> = _activePackages.asStateFlow()
+
+    private val autoProfileDecider = AutoProfileDecider()
+    private val autoProfileHandler = Handler(Looper.getMainLooper())
+    private val autoProfileTick = Runnable { onAutoProfileTick() }
+
     /**
      * Coalesces [updateChain]'s engine-apply + persist step to at most once per frame — without
      * this, dragging any slider reapplies the *entire* 31-band x 2-channel chain to the engine and
@@ -106,6 +139,7 @@ class EqRepository(private val chainStore: ChainStore, private val presetStore: 
      */
     fun applyPreset(id: String) {
         val preset = _presets.value.firstOrNull { it.id == id } ?: return
+        autoProfileDecider.noteManualApply(id, System.currentTimeMillis())
         updateChain { preset.chain }
     }
 
@@ -193,6 +227,108 @@ class EqRepository(private val chainStore: ChainStore, private val presetStore: 
             presetStore.savePresets(_presets.value)
             unique
         }
+
+    /** Assigns [presetId] to [category], or clears the assignment when [presetId] is null. */
+    fun setOutputProfile(category: OutputCategory, presetId: String?) =
+        synchronized(lock) {
+            val next =
+                _autoProfileRules.value.let { rules ->
+                    rules.copy(
+                        outputPresets =
+                            if (presetId == null) rules.outputPresets - category
+                            else rules.outputPresets + (category to presetId)
+                    )
+                }
+            _autoProfileRules.value = next
+            autoProfileStore?.saveRules(next)
+            evaluateAutoProfileLocked()
+        }
+
+    /** Assigns [presetId] to [packageName], or clears it when [presetId] is null. */
+    fun setAppProfile(packageName: String, presetId: String?) =
+        synchronized(lock) {
+            val next =
+                _autoProfileRules.value.let { rules ->
+                    rules.copy(
+                        appPresets =
+                            if (presetId == null) rules.appPresets - packageName
+                            else rules.appPresets + (packageName to presetId)
+                    )
+                }
+            _autoProfileRules.value = next
+            autoProfileStore?.saveRules(next)
+            evaluateAutoProfileLocked()
+        }
+
+    /** ProfileWatcher callback: the classified output category changed (or first report). */
+    fun onOutputCategory(category: OutputCategory) =
+        synchronized(lock) {
+            if (_currentOutput.value == category) return@synchronized
+            _currentOutput.value = category
+            evaluateAutoProfileLocked()
+        }
+
+    /** ProfileWatcher callback: packages currently in PLAYING state, most recent first. */
+    fun onActivePackages(packages: List<String>) =
+        synchronized(lock) {
+            if (_activePackages.value == packages) return@synchronized
+            _activePackages.value = packages
+            evaluateAutoProfileLocked()
+        }
+
+    /** ProfileWatcher callback: an app was seen playing; remember it for assignment UI. */
+    fun onDetectedApp(app: DetectedApp) =
+        synchronized(lock) {
+            val next =
+                (listOf(app) + _detectedApps.value.filterNot { it.packageName == app.packageName })
+                    .sortedByDescending { it.lastSeenMs }
+                    .take(MAX_DETECTED_APPS)
+            _detectedApps.value = next
+            autoProfileStore?.saveDetectedApps(next)
+        }
+
+    private fun onAutoProfileTick() =
+        synchronized(lock) {
+            when (val decision = autoProfileDecider.onTick(System.currentTimeMillis())) {
+                is AutoProfileDecider.Decision.Apply -> applyPresetLocked(decision.presetId)
+                is AutoProfileDecider.Decision.Defer -> scheduleAutoProfileTick(decision.delayMs)
+                AutoProfileDecider.Decision.None -> Unit
+            }
+        }
+
+    /**
+     * Resolves the current auto-profile target and runs it through the debounce/no-repeat decider.
+     * Caller must hold [lock]. App profile wins over output profile ([resolveAutoPreset]).
+     */
+    private fun evaluateAutoProfileLocked() {
+        if (_autoProfileRules.value.isEmpty) return
+        val target =
+            resolveAutoPreset(
+                rules = _autoProfileRules.value,
+                currentOutput = _currentOutput.value,
+                activePackagesMostRecentFirst = _activePackages.value,
+                validPresetIds = _presets.value.mapTo(mutableSetOf()) { it.id },
+            )
+        when (
+            val decision =
+                autoProfileDecider.onTarget(target, System.currentTimeMillis())
+        ) {
+            is AutoProfileDecider.Decision.Apply -> applyPresetLocked(decision.presetId)
+            is AutoProfileDecider.Decision.Defer -> scheduleAutoProfileTick(decision.delayMs)
+            AutoProfileDecider.Decision.None -> Unit
+        }
+    }
+
+    private fun scheduleAutoProfileTick(delayMs: Long) {
+        autoProfileHandler.removeCallbacks(autoProfileTick)
+        autoProfileHandler.postDelayed(autoProfileTick, delayMs)
+    }
+
+    /** Applies a preset by id; caller must hold [lock] (or accept [applyPreset]'s funnel). */
+    private fun applyPresetLocked(id: String) {
+        val preset = _presets.value.firstOrNull { it.id == id } ?: return
+        updateChain { preset.chain }
+    }
 
     /**
      * [base] unchanged if it's not already in [taken]; otherwise the first "[base] (n)" (n = 2, 3,

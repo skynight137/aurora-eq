@@ -2,7 +2,9 @@ package com.auroraeq.app
 
 import android.app.Application
 import android.content.Intent
+import com.auroraeq.app.data.audio.ProfileWatcher
 import com.auroraeq.app.data.repository.EqRepository
+import com.auroraeq.app.data.store.AutoProfileStore
 import com.auroraeq.app.data.store.ChainStore
 import com.auroraeq.app.data.store.PresetStore
 import com.auroraeq.app.service.GlobalEqService
@@ -39,7 +41,17 @@ class EqApplication : Application() {
 
         chainStore = ChainStore(this)
         presetStore = PresetStore(this)
-        eqRepository = EqRepository(chainStore, presetStore)
+        eqRepository = EqRepository(chainStore, presetStore, AutoProfileStore(this))
+
+        // Automatic output/app profiles: watch output-device and playback
+        // changes for the process lifetime (same lifetime as the chain).
+        ProfileWatcher(
+                context = this,
+                onOutputCategory = eqRepository::onOutputCategory,
+                onActivePackages = eqRepository::onActivePackages,
+                onDetectedApp = eqRepository::onDetectedApp,
+            )
+            .start()
 
         // Global processing is no longer a toggle — it's the only mode. Start the
         // foreground service unconditionally so the effect chain attaches to
