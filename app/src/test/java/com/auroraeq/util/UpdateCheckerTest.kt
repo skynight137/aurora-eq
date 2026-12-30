@@ -65,4 +65,59 @@ class UpdateCheckerTest {
         )
         assertEquals(UpdateCheckResult.Failed, evaluateUpdate("1.0.2", null))
     }
+
+    private val releasesJson =
+        """
+        [
+          {"tag_name":"v1.1.0-dev.3","html_url":"https://example.com/dev3","prerelease":true,"draft":false},
+          {"tag_name":"v1.0.2","html_url":"https://example.com/v102","prerelease":false,"draft":false},
+          {"tag_name":"v1.1.0-dev.2","html_url":"https://example.com/dev2","prerelease":true,"draft":false},
+          {"tag_name":"v9.9.9","html_url":"https://example.com/draft","prerelease":false,"draft":true},
+          {"tag_name":"","html_url":"https://example.com/empty","prerelease":false}
+        ]
+        """
+            .trimIndent()
+
+    @Test
+    fun `parses releases list dropping drafts and unusable entries`() {
+        val releases = parseReleases(releasesJson)
+
+        assertEquals(3, releases.size)
+        assertTrue(releases.first().prerelease)
+        assertEquals(emptyList<ReleaseInfo>(), parseReleases("not json"))
+        assertEquals(emptyList<ReleaseInfo>(), parseReleases("{}"))
+    }
+
+    @Test
+    fun `stable channel hides prereleases, beta picks highest dev`() {
+        val releases = parseReleases(releasesJson)
+
+        assertEquals(
+            "v1.0.2" to "https://example.com/v102",
+            pickLatestRelease(releases, UpdateChannel.STABLE),
+        )
+        assertEquals(
+            "v1.1.0-dev.3" to "https://example.com/dev3",
+            pickLatestRelease(releases, UpdateChannel.BETA),
+        )
+        assertNull(pickLatestRelease(emptyList(), UpdateChannel.BETA))
+    }
+
+    @Test
+    fun `dev build on beta sees next dev prerelease as update`() {
+        val picked = pickLatestRelease(parseReleases(releasesJson), UpdateChannel.BETA)
+
+        assertEquals(
+            UpdateCheckResult.UpdateAvailable("1.1.0-dev.3", "https://example.com/dev3"),
+            evaluateUpdate("1.1.0-dev.2", picked),
+        )
+    }
+
+    @Test
+    fun `default channel follows build type`() {
+        assertEquals(UpdateChannel.BETA, defaultUpdateChannel("1.1.0-dev.2", "development"))
+        assertEquals(UpdateChannel.BETA, defaultUpdateChannel("1.1.0-dev.2", "stable"))
+        assertEquals(UpdateChannel.BETA, defaultUpdateChannel("1.1.0", "development"))
+        assertEquals(UpdateChannel.STABLE, defaultUpdateChannel("1.0.2", "stable"))
+    }
 }

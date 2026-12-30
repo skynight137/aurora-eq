@@ -1,20 +1,84 @@
 package com.auroraeq.app.util
 
+import android.content.Context
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONObject
 
 /**
  * Manual update check against the GitHub Releases API — the only network call Aurora EQ ever makes,
  * and only when the user taps "Check for updates" in Settings. Nothing is sent besides the request
  * itself (no account, no identifiers beyond the standard HTTP headers); the response is used solely
- * to compare the latest stable tag with the installed version. Downloading and installing stay
+ * to compare the newest release on the chosen channel (Stable or Beta) with the installed version. Downloading and installing stay
  * manual on the release page.
  */
-const val LATEST_RELEASE_API_URL =
-    "https://api.github.com/repos/skynight137/aurora-eq/releases/latest"
+const val RELEASES_API_URL =
+    "https://api.github.com/repos/skynight137/aurora-eq/releases?per_page=20"
+
+/** Which releases the update check considers. Beta includes dev prereleases. */
+enum class UpdateChannel {
+    STABLE,
+    BETA,
+}
+
+/** Dev builds default to Beta so prereleases are visible; stable builds stay on Stable. */
+fun defaultUpdateChannel(versionName: String, releaseChannel: String): UpdateChannel =
+    if ("-dev" in versionName || releaseChannel == "development") {
+        UpdateChannel.BETA
+    } else {
+        UpdateChannel.STABLE
+    }
+
+private const val UPDATE_PREFS = "update_channel"
+private const val KEY_CHANNEL = "channel"
+
+fun loadUpdateChannel(context: Context, fallback: UpdateChannel): UpdateChannel {
+    val stored =
+        context.getSharedPreferences(UPDATE_PREFS, Context.MODE_PRIVATE).getString(KEY_CHANNEL, null)
+    return UpdateChannel.entries.firstOrNull { it.name == stored } ?: fallback
+}
+
+fun saveUpdateChannel(context: Context, channel: UpdateChannel) {
+    context
+        .getSharedPreferences(UPDATE_PREFS, Context.MODE_PRIVATE)
+        .edit()
+        .putString(KEY_CHANNEL, channel.name)
+        .apply()
+}
+
+data class ReleaseInfo(val tag: String, val url: String, val prerelease: Boolean)
+
+/**
+ * Parses a GitHub releases list body. Drafts and entries without tag/url are dropped. Pure so it
+ * is unit-testable without network.
+ */
+fun parseReleases(json: String): List<ReleaseInfo> = runCatching {
+    val array = JSONArray(json)
+    buildList {
+        for (i in 0 until array.length()) {
+            val obj = array.optJSONObject(i) ?: continue
+            if (obj.optBoolean("draft")) continue
+            val tag = obj.optString("tag_name").trim()
+            val url = obj.optString("html_url").trim()
+            if (tag.isEmpty() || url.isEmpty()) continue
+            add(ReleaseInfo(tag, url, obj.optBoolean("prerelease")))
+        }
+    }
+}
+    .getOrDefault(emptyList())
+
+/**
+ * Highest version visible on [channel] as (tag, url), or null when none. Stable hides
+ * prereleases; Beta considers everything, so a dev build sees the next dev prerelease.
+ */
+fun pickLatestRelease(releases: List<ReleaseInfo>, channel: UpdateChannel): Pair<String, String>? =
+    releases
+        .filter { channel == UpdateChannel.BETA || !it.prerelease }
+        .maxWithOrNull { a, b -> compareVersions(a.tag, b.tag) }
+        ?.let { it.tag to it.url }
 
 sealed interface UpdateCheckResult {
     data class UpToDate(val currentVersion: String) : UpdateCheckResult
@@ -88,11 +152,11 @@ fun evaluateUpdate(currentVersion: String, latest: Pair<String, String>?): Updat
     }
 }
 
-/** Fetches the latest stable release and evaluates it against [currentVersion]. */
-suspend fun checkForUpdate(currentVersion: String): UpdateCheckResult =
+/** Fetches releases for [channel] and evaluates the newest against [currentVersion]. */
+suspend fun checkForUpdate(currentVersion: String, channel: UpdateChannel): UpdateCheckResult =
     withContext(Dispatchers.IO) {
         val body = runCatching {
-            val connection = URL(LATEST_RELEASE_API_URL).openConnection() as HttpURLConnection
+            val connection = URL(RELEASES_API_URL).openConnection() as HttpURLConnection
             connection.connectTimeout = 10_000
             connection.readTimeout = 10_000
             connection.setRequestProperty("Accept", "application/vnd.github+json")
@@ -109,5 +173,5 @@ suspend fun checkForUpdate(currentVersion: String): UpdateCheckResult =
         }
             .getOrNull()
         if (body == null) UpdateCheckResult.Failed
-        else evaluateUpdate(currentVersion, parseLatestRelease(body))
+        else evaluateUpdate(currentVersion, pickLatestRelease(parseReleases(body), channel))
     }
