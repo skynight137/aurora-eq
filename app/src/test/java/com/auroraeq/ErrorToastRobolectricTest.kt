@@ -82,8 +82,8 @@ class ErrorToastRobolectricTest {
 
         assertTrue(
             ShadowToast.showedToast(
-                "Saved settings were corrupted and have been reset to defaults."
-            )
+                "Saved settings were corrupted and have been reset to defaults.",
+            ),
         )
         assertEquals(
             "Saved settings were corrupted and have been reset to defaults.",
@@ -146,7 +146,7 @@ class ErrorToastRobolectricTest {
 
         assertEquals(2, received.size)
         assertTrue(
-            received.contains("Saved settings were corrupted and have been reset to defaults.")
+            received.contains("Saved settings were corrupted and have been reset to defaults."),
         )
         assertTrue(received.contains("Saved presets were corrupted and could not be loaded."))
     }

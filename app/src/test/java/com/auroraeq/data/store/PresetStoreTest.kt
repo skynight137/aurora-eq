@@ -46,7 +46,7 @@ class PresetStoreTest {
                             put("id", "abc-123")
                             put("name", "Bass Boost")
                             put("chain", chainJson)
-                        }
+                        },
                     )
                 }
                 .toString()
@@ -71,10 +71,10 @@ class PresetStoreTest {
                                 put("id", "abc-123")
                                 put("name", "Bass Boost")
                                 put("chain", JSONObject().apply { put("preampGainDb", 6.0) })
-                            }
+                            },
                         )
                     }
-                    .toString()
+                    .toString(),
             )
 
         val reExported = presetsToJson(presets)
@@ -94,7 +94,7 @@ class PresetStoreTest {
                         id = "shared-1",
                         name = "Shared EQ",
                         chain = parseChainStateJson("{\"preampGainDb\":3.0}"),
-                    )
+                    ),
                 )
                 .toString()
 
@@ -118,18 +118,18 @@ class PresetStoreTest {
                                     put("id", "a")
                                     put("name", "A")
                                     put("chain", JSONObject())
-                                }
+                                },
                             )
                             put(
                                 JSONObject().apply {
                                     put("id", "b")
                                     put("name", "B")
                                     put("chain", JSONObject())
-                                }
+                                },
                             )
                         }
-                        .toString()
-                )
+                        .toString(),
+                ),
             )
 
         val imported = parseImportedPresetsJson(all)
@@ -166,7 +166,7 @@ class PresetStoreTest {
                         JSONObject().apply {
                             put("name", "No ID")
                             put("chain", JSONObject())
-                        }
+                        },
                     )
                 }
                 .toString()

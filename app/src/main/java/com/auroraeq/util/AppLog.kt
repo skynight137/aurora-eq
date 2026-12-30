@@ -95,7 +95,7 @@ object AppLog {
                         throwable.printStackTrace(PrintWriter(trace))
                         append(trace.toString())
                     }
-                }
+                },
             )
         } catch (_: Exception) {
             // Logging must never itself crash the app it's trying to diagnose.

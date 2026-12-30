@@ -24,6 +24,6 @@ object GlassColors {
 
     val specularStroke =
         Brush.linearGradient(
-            colors = listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.02f))
+            colors = listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.02f)),
         )
 }

@@ -93,7 +93,7 @@ class GlobalEqService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Aurora EQ is active")
             .setContentText(
-                "Processing audio (best-effort system-wide). To stop, use Force stop in system Settings."
+                "Processing audio (best-effort system-wide). To stop, use Force stop in system Settings.",
             )
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentIntent(contentIntent)

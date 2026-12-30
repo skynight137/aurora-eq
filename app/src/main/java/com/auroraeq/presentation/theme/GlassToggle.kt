@@ -41,7 +41,7 @@ fun GlassToggle(
                 .height(28.dp)
                 .background(trackColor, CircleShape)
                 .clickable { onCheckedChange(!checked) }
-                .padding(2.dp)
+                .padding(2.dp),
     ) {
         Box(
             modifier =
@@ -51,7 +51,7 @@ fun GlassToggle(
                         if (checked) GlassColors.accentGradient.let { Color.White }
                         else Color.White.copy(alpha = 0.8f),
                         CircleShape,
-                    )
+                    ),
         )
     }
 }
