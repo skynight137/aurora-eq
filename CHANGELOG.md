@@ -1,3 +1,9 @@
+## [1.1.0-dev.3](https://github.com/skynight137/aurora-eq/compare/v1.1.0-dev.2...v1.1.0-dev.3) (2026-12-30)
+
+### Bug Fixes
+
+* **profiles:** drop per-output profiles that had no effect ([43a6c6d](https://github.com/skynight137/aurora-eq/commit/43a6c6d0e324997a0b8f790bd9952d7bad0e1ec2))
+
 ## [1.1.0-dev.2](https://github.com/skynight137/aurora-eq/compare/v1.1.0-dev.1...v1.1.0-dev.2) (2026-12-30)
 
 ### Features
