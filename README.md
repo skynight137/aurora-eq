@@ -41,6 +41,32 @@ session 0, so coverage varies by device, Android version, manufacturer, and
 audio path. Dynamics Processing stages require a compatible device; Spatial
 uses the platform Virtualizer where available.
 
+## Automation intents
+
+Tasker, MacroDroid, and similar automation apps can control Aurora EQ with
+broadcast intents, including while the UI is closed:
+
+| Action | Extras | Effect |
+| --- | --- | --- |
+| `com.auroraeq.app.APPLY_PRESET` | `preset_name` (String) | Applies the saved preset with that name (case-insensitive) |
+| `com.auroraeq.app.SET_EQ_ENABLED` | `enabled` (Boolean) | Enables or disables the EQ stage |
+| `com.auroraeq.app.TOGGLE_EQ` | — | Toggles the EQ stage |
+
+In Tasker: *Send Intent* with action `com.auroraeq.app.APPLY_PRESET`, target
+*Broadcast Receiver*, and extra `preset_name:HD 600`. Via adb:
+
+```sh
+adb shell am broadcast -a com.auroraeq.app.APPLY_PRESET --es preset_name "HD 600"
+adb shell am broadcast -a com.auroraeq.app.SET_EQ_ENABLED --ez enabled false
+adb shell am broadcast -a com.auroraeq.app.TOGGLE_EQ
+```
+
+The receiver is exported so automation apps can reach it. Its surface is
+deliberately minimal: only apply-preset-by-name and EQ on/off/toggle — it
+cannot read presets or settings, change gains, or touch other stages. Any
+app on the device can send these broadcasts; that is the tradeoff of
+automation support.
+
 ## Permissions and privacy
 
 Aurora EQ uses the `MODIFY_AUDIO_SETTINGS` audio permission, vibration,
