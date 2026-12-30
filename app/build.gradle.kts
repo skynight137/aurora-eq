@@ -141,12 +141,12 @@ spotless {
     kotlin {
         target("**/*.kt")
         targetExclude("**/build/**/*.kt")
-        ktfmt().kotlinlangStyle()
+        ktfmt("0.65").kotlinlangStyle()
     }
     kotlinGradle {
         target("**/*.kts")
         targetExclude("**/build/**/*.kts")
-        ktfmt().kotlinlangStyle()
+        ktfmt("0.65").kotlinlangStyle()
     }
     format("misc") {
         target(
