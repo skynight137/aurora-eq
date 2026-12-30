@@ -20,10 +20,11 @@ private const val TAG = "ProfileWatcher"
  * - Output device: [AudioManager.getDevices] + [AudioDeviceCallback], classified into
  *   [OutputCategory]. Presence priority is Bluetooth/USB > wired > speaker, matching how Android
  *   routes media when several outputs exist.
- * - Playing apps: [AudioManager.AudioPlaybackCallback] +
- *   [AudioManager.getActivePlaybackConfigurations]. The client package is only available through
- *   `AudioPlaybackConfiguration.getClientUid()` on API 29+; below that (minSdk is 26) app profiles
- *   simply never trigger and no app is detected — output profiles keep working.
+ * - Playing apps:
+ *   [AudioManager.AudioPlaybackCallback] + [AudioManager.getActivePlaybackConfigurations]. The
+ *   client package is only available through `AudioPlaybackConfiguration.getClientUid()` on API
+ *   29+; below that (minSdk is 26) app profiles simply never trigger and no app is detected —
+ *   output profiles keep working.
  *
  * Detection proves an app is playing, not that the session-0 chain reaches it; see
  * [com.auroraeq.app.domain.profile.AutoProfileRules] doc.
@@ -36,8 +37,7 @@ class ProfileWatcher(
 ) {
 
     private val appContext = context.applicationContext
-    private val audioManager =
-        appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    private val audioManager = appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val handler = Handler(Looper.getMainLooper())
 
     /** package -> last time it was seen in PLAYING state, for most-recent-first ordering. */
@@ -90,23 +90,21 @@ class ProfileWatcher(
             if (packageName !in playingSinceMs) {
                 playingSinceMs[packageName] = now
                 onDetectedApp(
-                    DetectedApp(packageName, appLabel(packageName), now)
+                    DetectedApp(packageName, appLabel(packageName), now),
                 )
             }
         }
         playingSinceMs.keys.retainAll(playingPackages)
-        val mostRecentFirst =
-            playingPackages.sortedByDescending { playingSinceMs[it] ?: 0L }
+        val mostRecentFirst = playingPackages.sortedByDescending { playingSinceMs[it] ?: 0L }
         onActivePackages(mostRecentFirst)
     }
 
-    private fun appLabel(packageName: String): String =
-        runCatching {
-                val pm = appContext.packageManager
-                pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString()
-            }
-            .onFailure { AppLog.w(TAG, "No label for $packageName", it) }
-            .getOrDefault(packageName)
+    private fun appLabel(packageName: String): String = runCatching {
+        val pm = appContext.packageManager
+        pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString()
+    }
+        .onFailure { AppLog.w(TAG, "No label for $packageName", it) }
+        .getOrDefault(packageName)
 
     companion object {
         /**

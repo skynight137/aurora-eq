@@ -51,7 +51,7 @@ class AutoProfileTest {
                     mapOf(
                         "com.spotify.music" to "spotify-preset",
                         "com.example.player" to "bt-preset",
-                    )
+                    ),
             )
 
         val resolved =
@@ -77,7 +77,7 @@ class AutoProfileTest {
 
         assertEquals("bt-preset", resolved)
         assertNull(
-            resolveAutoPreset(rules, OutputCategory.WIRED, emptyList(), valid)
+            resolveAutoPreset(rules, OutputCategory.WIRED, emptyList(), valid),
         )
     }
 

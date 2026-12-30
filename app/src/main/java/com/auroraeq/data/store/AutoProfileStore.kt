@@ -68,28 +68,25 @@ internal fun autoProfileRulesToJson(rules: AutoProfileRules): String =
         }
         .toString()
 
-internal fun parseAutoProfileRulesJson(raw: String): AutoProfileRules =
-    runCatching {
-            val obj = JSONObject(raw)
-            val output = mutableMapOf<OutputCategory, String>()
-            obj.optJSONObject("output")?.let { outputObj ->
-                outputObj.keys().forEach { key ->
-                    val category =
-                        OutputCategory.entries.firstOrNull { it.name == key }
-                            ?: return@forEach
-                    output[category] = outputObj.getString(key)
-                }
-            }
-            val app = mutableMapOf<String, String>()
-            obj.optJSONObject("app")?.let { appObj ->
-                appObj.keys().forEach { key -> app[key] = appObj.getString(key) }
-            }
-            AutoProfileRules(output, app)
+internal fun parseAutoProfileRulesJson(raw: String): AutoProfileRules = runCatching {
+    val obj = JSONObject(raw)
+    val output = mutableMapOf<OutputCategory, String>()
+    obj.optJSONObject("output")?.let { outputObj ->
+        outputObj.keys().forEach { key ->
+            val category = OutputCategory.entries.firstOrNull { it.name == key } ?: return@forEach
+            output[category] = outputObj.getString(key)
         }
-        .onFailure {
-            AppLog.w(TAG, "Corrupt auto-profile rules JSON; falling back to empty", it)
-        }
-        .getOrDefault(AutoProfileRules())
+    }
+    val app = mutableMapOf<String, String>()
+    obj.optJSONObject("app")?.let { appObj ->
+        appObj.keys().forEach { key -> app[key] = appObj.getString(key) }
+    }
+    AutoProfileRules(output, app)
+}
+    .onFailure {
+        AppLog.w(TAG, "Corrupt auto-profile rules JSON; falling back to empty", it)
+    }
+    .getOrDefault(AutoProfileRules())
 
 internal fun detectedAppsToJson(apps: List<DetectedApp>): String {
     val array = JSONArray()
@@ -99,25 +96,24 @@ internal fun detectedAppsToJson(apps: List<DetectedApp>): String {
                 put("package", app.packageName)
                 put("label", app.label)
                 put("lastSeenMs", app.lastSeenMs)
-            }
+            },
         )
     }
     return array.toString()
 }
 
-internal fun parseDetectedAppsJson(raw: String): List<DetectedApp> =
-    runCatching {
-            val array = JSONArray(raw)
-            List(array.length()) { i ->
-                val obj = array.getJSONObject(i)
-                DetectedApp(
-                    packageName = obj.getString("package"),
-                    label = obj.getString("label"),
-                    lastSeenMs = obj.optLong("lastSeenMs", 0L),
-                )
-            }
-        }
-        .onFailure {
-            AppLog.w(TAG, "Corrupt detected-apps JSON; falling back to empty", it)
-        }
-        .getOrDefault(emptyList())
+internal fun parseDetectedAppsJson(raw: String): List<DetectedApp> = runCatching {
+    val array = JSONArray(raw)
+    List(array.length()) { i ->
+        val obj = array.getJSONObject(i)
+        DetectedApp(
+            packageName = obj.getString("package"),
+            label = obj.getString("label"),
+            lastSeenMs = obj.optLong("lastSeenMs", 0L),
+        )
+    }
+}
+    .onFailure {
+        AppLog.w(TAG, "Corrupt detected-apps JSON; falling back to empty", it)
+    }
+    .getOrDefault(emptyList())

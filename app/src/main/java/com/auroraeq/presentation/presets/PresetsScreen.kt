@@ -416,9 +416,9 @@ private fun NamePromptDialog(
 }
 
 /**
- * Automatic profiles: assign a preset per output category and per detected-playing app. App
- * profile wins over output profile. "Detected playing" is exactly that — Android reports the app
- * is playing; whether the session-0 chain reaches that app depends on the device (see Settings).
+ * Automatic profiles: assign a preset per output category and per detected-playing app. App profile
+ * wins over output profile. "Detected playing" is exactly that — Android reports the app is
+ * playing; whether the session-0 chain reaches that app depends on the device (see Settings).
  */
 @Composable
 private fun AutoProfilesSection(viewModel: EqViewModel, presets: List<Preset>) {
@@ -445,8 +445,7 @@ private fun AutoProfilesSection(viewModel: EqViewModel, presets: List<Preset>) {
     GlassPanel(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                "Output device" +
-                    (currentOutput?.let { " (now: ${it.label})" } ?: ""),
+                "Output device" + (currentOutput?.let { " (now: ${it.label})" } ?: ""),
                 color = GlassColors.TextPrimary,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -481,8 +480,7 @@ private fun AutoProfilesSection(viewModel: EqViewModel, presets: List<Preset>) {
                 detectedApps.forEach { app ->
                     ProfileAssignRow(
                         title =
-                            app.label +
-                                if (app.packageName in activePackages) " (playing)" else "",
+                            app.label + if (app.packageName in activePackages) " (playing)" else "",
                         subtitle = app.packageName,
                         presets = presets,
                         selectedPresetId = rules.appPresets[app.packageName],
@@ -505,8 +503,7 @@ private fun ProfileAssignRow(
     onSelect: (String?) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val selectedName =
-        presets.firstOrNull { it.id == selectedPresetId }?.name ?: "None"
+    val selectedName = presets.firstOrNull { it.id == selectedPresetId }?.name ?: "None"
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,

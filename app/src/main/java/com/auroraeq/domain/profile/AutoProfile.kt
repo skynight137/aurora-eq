@@ -1,8 +1,8 @@
 package com.auroraeq.app.domain.profile
 
 /**
- * Automatic preset profiles: a preset can be assigned to an output-device category and/or to an
- * app package, and is applied automatically when that output becomes active or that app starts
+ * Automatic preset profiles: a preset can be assigned to an output-device category and/or to an app
+ * package, and is applied automatically when that output becomes active or that app starts
  * playback.
  *
  * Honesty boundary (same as the session-0 coverage note): app detection comes from
@@ -34,9 +34,9 @@ data class AutoProfileRules(
 
 /**
  * Picks the preset that should be live right now. An app profile wins over an output profile: the
- * most recently started playing app with an assigned (still existing) preset decides; otherwise
- * the current output category's preset; otherwise null (leave the live chain untouched — auto
- * profiles never force a change when nothing matches).
+ * most recently started playing app with an assigned (still existing) preset decides; otherwise the
+ * current output category's preset; otherwise null (leave the live chain untouched — auto profiles
+ * never force a change when nothing matches).
  */
 fun resolveAutoPreset(
     rules: AutoProfileRules,

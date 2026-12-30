@@ -11,11 +11,6 @@ import com.auroraeq.app.data.store.parseImportedPresetsJson
 import com.auroraeq.app.data.store.presetToJson
 import com.auroraeq.app.data.store.presetsToJson
 import com.auroraeq.app.domain.autoeq.parseAutoEq
-import com.auroraeq.app.domain.profile.AutoProfileDecider
-import com.auroraeq.app.domain.profile.AutoProfileRules
-import com.auroraeq.app.domain.profile.DetectedApp
-import com.auroraeq.app.domain.profile.OutputCategory
-import com.auroraeq.app.domain.profile.resolveAutoPreset
 import com.auroraeq.app.domain.model.EqChannelState
 import com.auroraeq.app.domain.model.EqLimits
 import com.auroraeq.app.domain.model.EqUiState
@@ -23,6 +18,11 @@ import com.auroraeq.app.domain.model.FilterSlope
 import com.auroraeq.app.domain.model.Preset
 import com.auroraeq.app.domain.model.ShelfState
 import com.auroraeq.app.domain.model.SignalChainState
+import com.auroraeq.app.domain.profile.AutoProfileDecider
+import com.auroraeq.app.domain.profile.AutoProfileRules
+import com.auroraeq.app.domain.profile.DetectedApp
+import com.auroraeq.app.domain.profile.OutputCategory
+import com.auroraeq.app.domain.profile.resolveAutoPreset
 import com.auroraeq.app.util.FrameThrottler
 import java.util.UUID
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -236,7 +236,7 @@ class EqRepository(
                     rules.copy(
                         outputPresets =
                             if (presetId == null) rules.outputPresets - category
-                            else rules.outputPresets + (category to presetId)
+                            else rules.outputPresets + (category to presetId),
                     )
                 }
             _autoProfileRules.value = next
@@ -252,7 +252,7 @@ class EqRepository(
                     rules.copy(
                         appPresets =
                             if (presetId == null) rules.appPresets - packageName
-                            else rules.appPresets + (packageName to presetId)
+                            else rules.appPresets + (packageName to presetId),
                     )
                 }
             _autoProfileRules.value = next
@@ -309,10 +309,7 @@ class EqRepository(
                 activePackagesMostRecentFirst = _activePackages.value,
                 validPresetIds = _presets.value.mapTo(mutableSetOf()) { it.id },
             )
-        when (
-            val decision =
-                autoProfileDecider.onTarget(target, System.currentTimeMillis())
-        ) {
+        when (val decision = autoProfileDecider.onTarget(target, System.currentTimeMillis())) {
             is AutoProfileDecider.Decision.Apply -> applyPresetLocked(decision.presetId)
             is AutoProfileDecider.Decision.Defer -> scheduleAutoProfileTick(decision.delayMs)
             AutoProfileDecider.Decision.None -> Unit
