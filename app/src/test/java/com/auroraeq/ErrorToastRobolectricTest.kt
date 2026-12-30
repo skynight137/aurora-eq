@@ -36,10 +36,10 @@ private const val KEY_PRESETS = "presets_v1"
  * `LaunchedEffect` makes — asserting via Robolectric's shadow that a Toast with the expected text
  * actually got shown.
  *
- * Still not full on-device proof (there's no Android emulator/device in this environment),
- * but it moves the untested part of the pipeline from "the
- * whole Context/SharedPreferences/ Toast plumbing" down to just "does it render pixels on a real
- * screen", which no CI/unit test can answer anyway.
+ * Still not full on-device proof (there's no Android emulator/device in this environment), but it
+ * moves the untested part of the pipeline from "the whole Context/SharedPreferences/ Toast
+ * plumbing" down to just "does it render pixels on a real screen", which no CI/unit test can answer
+ * anyway.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
