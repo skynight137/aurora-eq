@@ -426,6 +426,12 @@ private fun AutoProfilesSection(viewModel: EqViewModel, presets: List<Preset>) {
     val detectedApps by viewModel.detectedApps.collectAsState()
     val currentOutput by viewModel.currentOutput.collectAsState()
     val activePackages by viewModel.activePackages.collectAsState()
+    val appDetectionAccess by viewModel.appDetectionAccess.collectAsState()
+    val context = LocalContext.current
+
+    // Re-check the grant whenever this section (re)appears, e.g. after
+    // returning from the system notification-access settings.
+    androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.refreshProfileWatcher() }
 
     Text(
         "Auto profiles",
@@ -469,10 +475,32 @@ private fun AutoProfilesSection(viewModel: EqViewModel, presets: List<Preset>) {
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
             )
+            if (!appDetectionAccess) {
+                Text(
+                    "App detection needs notification access: Android only exposes " +
+                        "other apps' media sessions to an enabled notification " +
+                        "listener. Aurora EQ reads no notification content — the " +
+                        "listener only unlocks which app is playing.",
+                    color = GlassColors.TextSecondary,
+                    fontSize = 13.sp,
+                )
+                GlassButton(
+                    label = "Grant notification access",
+                    onClick = {
+                        context.startActivity(
+                            Intent(
+                                android.provider.Settings
+                                    .ACTION_NOTIFICATION_LISTENER_SETTINGS
+                            )
+                        )
+                    },
+                )
+            }
             if (detectedApps.isEmpty()) {
                 Text(
                     "No app detected yet. Play something in another app, then come back " +
-                        "here to assign it a preset. (App detection needs Android 10+.)",
+                        "here to assign it a preset. Apps without a media session " +
+                        "cannot be detected.",
                     color = GlassColors.TextSecondary,
                     fontSize = 13.sp,
                 )

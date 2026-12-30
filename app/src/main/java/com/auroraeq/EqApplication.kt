@@ -31,6 +31,13 @@ class EqApplication : Application() {
     lateinit var eqRepository: EqRepository
         private set
 
+    private lateinit var profileWatcher: ProfileWatcher
+
+    /** Re-checks notification-listener access; call when returning from system settings. */
+    fun refreshProfileWatcher() {
+        if (::profileWatcher.isInitialized) profileWatcher.refreshSessions()
+    }
+
     override fun onCreate() {
         super.onCreate()
         // First, so every other line in this method (and everything else in the
@@ -45,13 +52,15 @@ class EqApplication : Application() {
 
         // Automatic output/app profiles: watch output-device and playback
         // changes for the process lifetime (same lifetime as the chain).
-        ProfileWatcher(
+        profileWatcher =
+            ProfileWatcher(
                 context = this,
                 onOutputCategory = eqRepository::onOutputCategory,
                 onActivePackages = eqRepository::onActivePackages,
                 onDetectedApp = eqRepository::onDetectedApp,
+                onAppDetectionAccess = eqRepository::onAppDetectionAccess,
             )
-            .start()
+        profileWatcher.start()
 
         // Global processing is no longer a toggle — it's the only mode. Start the
         // foreground service unconditionally so the effect chain attaches to

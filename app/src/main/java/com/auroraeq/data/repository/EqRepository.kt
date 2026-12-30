@@ -111,6 +111,10 @@ class EqRepository(
     private val _activePackages = MutableStateFlow<List<String>>(emptyList())
     val activePackages: StateFlow<List<String>> = _activePackages.asStateFlow()
 
+    /** True when notification-listener access is granted, unlocking media-session detection. */
+    private val _appDetectionAccess = MutableStateFlow(false)
+    val appDetectionAccess: StateFlow<Boolean> = _appDetectionAccess.asStateFlow()
+
     private val autoProfileDecider = AutoProfileDecider()
     private val autoProfileHandler = Handler(Looper.getMainLooper())
     private val autoProfileTick = Runnable { onAutoProfileTick() }
@@ -275,6 +279,11 @@ class EqRepository(
             _activePackages.value = packages
             evaluateAutoProfileLocked()
         }
+
+    /** ProfileWatcher callback: notification-listener access state for app detection. */
+    fun onAppDetectionAccess(granted: Boolean) {
+        _appDetectionAccess.value = granted
+    }
 
     /** ProfileWatcher callback: an app was seen playing; remember it for assignment UI. */
     fun onDetectedApp(app: DetectedApp) =

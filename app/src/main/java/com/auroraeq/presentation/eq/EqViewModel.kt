@@ -79,6 +79,10 @@ class EqViewModel(application: Application) : AndroidViewModel(application) {
     val detectedApps = repository.detectedApps
     val currentOutput = repository.currentOutput
     val activePackages = repository.activePackages
+    val appDetectionAccess = repository.appDetectionAccess
+
+    fun refreshProfileWatcher() =
+        (getApplication<Application>() as EqApplication).refreshProfileWatcher()
 
     fun setOutputProfile(
         category: com.auroraeq.app.domain.profile.OutputCategory,

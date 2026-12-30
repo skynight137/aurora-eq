@@ -28,7 +28,7 @@ exports a preset or app log.
   presets (ParametricEQ or GraphicEQ text), converted onto the 31-band EQ with
   the AutoEq preamp kept for headroom.
 - Automatic profiles: assign a preset per output category (speaker, wired,
-  Bluetooth/USB) and per app detected playing (Android 10+); the app profile
+  Bluetooth/USB) and per app detected playing (media session, needs notification access); the app profile
   wins, applied with debounce when output or playing app changes.
 - Persist the live signal-chain configuration locally in app storage.
 - Export the local app-owned log for troubleshooting; it is not uploaded
