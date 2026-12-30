@@ -1,3 +1,9 @@
+## [1.1.0-dev.1](https://github.com/skynight137/aurora-eq/compare/v1.0.2...v1.1.0-dev.1) (2026-12-30)
+
+### Features
+
+* **presets:** import AutoEq ParametricEQ/GraphicEQ presets ([73c9aae](https://github.com/skynight137/aurora-eq/commit/73c9aae8ecb8e8f89bb85bb437b95a3cef57a8a5))
+
 ## [1.0.2](https://github.com/skynight137/aurora-eq/compare/v1.0.1...v1.0.2) (2026-12-30)
 
 ### Bug Fixes
