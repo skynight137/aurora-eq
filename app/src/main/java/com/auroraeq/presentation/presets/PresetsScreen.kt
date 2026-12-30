@@ -21,6 +21,8 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -42,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.auroraeq.app.domain.autoeq.looksLikeAutoEq
 import com.auroraeq.app.domain.model.Preset
+import com.auroraeq.app.domain.profile.OutputCategory
 import com.auroraeq.app.presentation.eq.EqViewModel
 import com.auroraeq.app.presentation.theme.GlassButton
 import com.auroraeq.app.presentation.theme.GlassColors
@@ -262,6 +265,7 @@ fun PresetsScreen(viewModel: EqViewModel) {
                 }
             }
         }
+        AutoProfilesSection(viewModel, presets)
     }
 
     if (showSaveDialog) {
@@ -409,4 +413,159 @@ private fun NamePromptDialog(
             TextButton(onClick = onDismiss) { Text("Cancel") }
         },
     )
+}
+
+/**
+ * Automatic profiles: assign a preset per output category and per detected-playing app. App profile
+ * wins over output profile. "Detected playing" is exactly that — Android reports the app is
+ * playing; whether the session-0 chain reaches that app depends on the device (see Settings).
+ */
+@Composable
+private fun AutoProfilesSection(viewModel: EqViewModel, presets: List<Preset>) {
+    val rules by viewModel.autoProfileRules.collectAsState()
+    val detectedApps by viewModel.detectedApps.collectAsState()
+    val currentOutput by viewModel.currentOutput.collectAsState()
+    val activePackages by viewModel.activePackages.collectAsState()
+    val appDetectionAccess by viewModel.appDetectionAccess.collectAsState()
+    val context = LocalContext.current
+
+    // Re-check the grant whenever this section (re)appears, e.g. after
+    // returning from the system notification-access settings.
+    androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.refreshProfileWatcher() }
+
+    Text(
+        "Auto profiles",
+        color = GlassColors.TextPrimary,
+        fontSize = 20.sp,
+        fontWeight = FontWeight.Bold,
+    )
+    Text(
+        "Apply a preset automatically when the output changes or an assigned app starts " +
+            "playing. An app profile wins over an output profile. Apps below are detected " +
+            "playing — that does not prove the EQ reaches that app on this device.",
+        color = GlassColors.TextSecondary,
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
+    )
+
+    GlassPanel(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                "Output device" + (currentOutput?.let { " (now: ${it.label})" } ?: ""),
+                color = GlassColors.TextPrimary,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+            OutputCategory.entries.forEach { category ->
+                ProfileAssignRow(
+                    title = category.label,
+                    presets = presets,
+                    selectedPresetId = rules.outputPresets[category],
+                    onSelect = { presetId -> viewModel.setOutputProfile(category, presetId) },
+                )
+            }
+        }
+    }
+
+    GlassPanel(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                "Apps detected playing",
+                color = GlassColors.TextPrimary,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+            if (!appDetectionAccess) {
+                Text(
+                    "App detection needs notification access: Android only exposes " +
+                        "other apps' media sessions to an enabled notification " +
+                        "listener. Aurora EQ reads no notification content — the " +
+                        "listener only unlocks which app is playing.",
+                    color = GlassColors.TextSecondary,
+                    fontSize = 13.sp,
+                )
+                GlassButton(
+                    label = "Grant notification access",
+                    onClick = {
+                        context.startActivity(
+                            Intent(
+                                android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS,
+                            ),
+                        )
+                    },
+                )
+            }
+            if (detectedApps.isEmpty()) {
+                Text(
+                    "No app detected yet. Play something in another app, then come back " +
+                        "here to assign it a preset. Apps without a media session " +
+                        "cannot be detected.",
+                    color = GlassColors.TextSecondary,
+                    fontSize = 13.sp,
+                )
+            } else {
+                detectedApps.forEach { app ->
+                    ProfileAssignRow(
+                        title =
+                            app.label + if (app.packageName in activePackages) " (playing)" else "",
+                        subtitle = app.packageName,
+                        presets = presets,
+                        selectedPresetId = rules.appPresets[app.packageName],
+                        onSelect = { presetId ->
+                            viewModel.setAppProfile(app.packageName, presetId)
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfileAssignRow(
+    title: String,
+    subtitle: String? = null,
+    presets: List<Preset>,
+    selectedPresetId: String?,
+    onSelect: (String?) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val selectedName = presets.firstOrNull { it.id == selectedPresetId }?.name ?: "None"
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, color = GlassColors.TextPrimary, fontSize = 14.sp)
+            if (subtitle != null) {
+                Text(subtitle, color = GlassColors.TextSecondary, fontSize = 11.sp)
+            }
+        }
+        Column {
+            GlassButton(
+                label = "$selectedName ▾",
+                onClick = { expanded = true },
+                enabled = presets.isNotEmpty(),
+            )
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                DropdownMenuItem(
+                    text = { Text("None") },
+                    onClick = {
+                        expanded = false
+                        onSelect(null)
+                    },
+                )
+                presets.forEach { preset ->
+                    DropdownMenuItem(
+                        text = { Text(preset.name) },
+                        onClick = {
+                            expanded = false
+                            onSelect(preset.id)
+                        },
+                    )
+                }
+            }
+        }
+    }
 }
