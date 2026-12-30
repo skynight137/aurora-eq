@@ -27,6 +27,8 @@ exports a preset or app log.
 - Import [AutoEq](https://github.com/jaakkopasanen/AutoEq) headphone correction
   presets (ParametricEQ or GraphicEQ text), converted onto the 31-band EQ with
   the AutoEq preamp kept for headroom.
+- Toggle the EQ stage from a Quick Settings tile or home-screen widget without
+  opening the app.
 - Persist the live signal-chain configuration locally in app storage.
 - Export the local app-owned log for troubleshooting; it is not uploaded
   automatically.
