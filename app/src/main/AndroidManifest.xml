@@ -21,6 +21,30 @@
         android:foregroundServiceType="mediaPlayback"
         android:exported="false"/>
 
+    <service
+        android:name=".service.EqTileService"
+        android:label="@string/tile_eq_label"
+        android:icon="@drawable/ic_eq_tile"
+        android:exported="true"
+        android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+      <intent-filter>
+        <action android:name="android.service.quicksettings.action.QS_TILE"/>
+      </intent-filter>
+    </service>
+
+    <receiver
+        android:name=".widget.EqWidgetProvider"
+        android:label="@string/tile_eq_label"
+        android:exported="false">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+        <action android:name="com.auroraeq.app.action.TOGGLE_EQ"/>
+      </intent-filter>
+      <meta-data
+          android:name="android.appwidget.provider"
+          android:resource="@xml/widget_eq_info"/>
+    </receiver>
+
     <provider
         android:name="androidx.core.content.FileProvider"
         android:authorities="com.auroraeq.app.fileprovider"
