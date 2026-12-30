@@ -141,12 +141,12 @@ spotless {
     kotlin {
         target("**/*.kt")
         targetExclude("**/build/**/*.kt")
-        ktfmt().kotlinlangStyle()
+        ktfmt("0.65").kotlinlangStyle()
     }
     kotlinGradle {
         target("**/*.kts")
         targetExclude("**/build/**/*.kts")
-        ktfmt().kotlinlangStyle()
+        ktfmt("0.65").kotlinlangStyle()
     }
     format("misc") {
         target(
@@ -178,7 +178,7 @@ gradle.taskGraph.whenReady {
                 "KEYSTORE_PASSWORD / KEYSTORE_ENTRY_ALIAS / KEYSTORE_ENTRY_PASSWORD are not " +
                 "set. Generate a private release keystore (keytool -genkeypair ... -keystore " +
                 "app/keystore.jks) and set all three env vars/secrets before building a " +
-                "release APK. The release build type must never fall back to signingConfigs.debug."
+                "release APK. The release build type must never fall back to signingConfigs.debug.",
         )
     }
 }
@@ -201,7 +201,7 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.foundation:foundation") // HorizontalPager for swipe navigation
     implementation(
-        "androidx.compose.material:material-icons-core"
+        "androidx.compose.material:material-icons-core",
     ) // KeyboardArrowDown for the nav dropdown
     // Remove/RestartAlt aren't in material-icons-core (only ~a dozen glyphs are); extended
     // pack is large but R8 tree-shakes unused icon composables out of release builds.
@@ -213,7 +213,7 @@ dependencies {
     // classpath; without it, PresetStore's JSONArray/JSONObject calls would
     // hit android.jar's stub bodies and throw at runtime under plain `test`.
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.json:json:20260814")
+    testImplementation("org.json:json:20261213")
     // Robolectric simulates the Android framework on the JVM (real
     // SharedPreferences/Context/Toast behavior via shadow classes) so the
     // Toast error-reporting pipeline (see

@@ -158,7 +158,7 @@ fun SettingsScreen(viewModel: EqViewModel) {
                     onClick = {
                         try {
                             context.startActivity(
-                                buildReleasePageIntent(BuildConfig.RELEASE_PAGE_URL)
+                                buildReleasePageIntent(BuildConfig.RELEASE_PAGE_URL),
                             )
                         } catch (_: Exception) {
                             Toast.makeText(
@@ -247,7 +247,7 @@ fun SettingsScreen(viewModel: EqViewModel) {
                             Intent.createChooser(
                                 buildLogShareIntent(uri),
                                 "Export Aurora EQ log",
-                            )
+                            ),
                         )
                     },
                 )
@@ -278,7 +278,7 @@ fun SettingsScreen(viewModel: EqViewModel) {
             text = {
                 Text(
                     "All live audio stages will return to their default settings. " +
-                        "Your system volume and saved presets will remain unchanged."
+                        "Your system volume and saved presets will remain unchanged.",
                 )
             },
             confirmButton = {
@@ -288,7 +288,7 @@ fun SettingsScreen(viewModel: EqViewModel) {
                         showResetDialog = false
                         Toast.makeText(context, "Processing reset to defaults.", Toast.LENGTH_SHORT)
                             .show()
-                    }
+                    },
                 ) {
                     Text("Reset", color = GlassColors.Danger)
                 }

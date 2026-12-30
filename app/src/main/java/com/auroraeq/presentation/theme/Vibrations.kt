@@ -34,7 +34,7 @@ fun vibrateTick(context: Context) {
     val vibrator = context.vibratorOrNull() ?: return
     if (!vibrator.hasVibrator()) return
     vibrator.vibrate(
-        VibrationEffect.createOneShot(TICK_DURATION_MS, VibrationEffect.DEFAULT_AMPLITUDE)
+        VibrationEffect.createOneShot(TICK_DURATION_MS, VibrationEffect.DEFAULT_AMPLITUDE),
     )
 }
 

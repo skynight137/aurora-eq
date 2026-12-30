@@ -125,7 +125,7 @@ fun GlassLabeledSlider(
                                 change.consume()
                             }
                         }
-                    }
+                    },
             ) {
                 val trackHeight = 10.dp.toPx()
                 val cy = size.height / 2f

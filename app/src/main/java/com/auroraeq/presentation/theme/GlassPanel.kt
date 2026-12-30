@@ -79,7 +79,7 @@ fun GlassPanel(
                                 },
                             )
                         }
-                } else Modifier
+                } else Modifier,
             )
             .clip(shape)
             .background(Color.White.copy(alpha = tintAlpha))

@@ -182,7 +182,7 @@ private fun BandScrubber(
                         change.consume()
                     }
                 }
-            }
+            },
     ) {
         val trackHeight = 6.dp.toPx()
         val cy = size.height / 2f
