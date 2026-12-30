@@ -65,7 +65,7 @@ class AutoEqImportTest {
                 Filter 1: ON PK Fc 1000 Hz Gain 15.0 dB Q 0.50
                 Filter 2: ON PK Fc 1000 Hz Gain 15.0 dB Q 0.50
                 """
-                    .trimIndent()
+                    .trimIndent(),
             )!!
 
         val centerIndex = EQ_BAND_FREQUENCIES_HZ.indexOf(1000)
@@ -75,8 +75,7 @@ class AutoEqImportTest {
 
     @Test
     fun `graphic eq gains interpolate in log frequency`() {
-        val preset =
-            parseAutoEq("GraphicEQ: 20 2.0; 1000 6.0; 20000 -3.0")!!
+        val preset = parseAutoEq("GraphicEQ: 20 2.0; 1000 6.0; 20000 -3.0")!!
 
         assertEquals(3, preset.filterCount)
         assertEquals(2.0f, preset.bandGainsDb[0], 0.001f)

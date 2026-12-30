@@ -14,8 +14,8 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * Import support for AutoEq (https://github.com/jaakkopasanen/AutoEq) headphone correction
- * presets. Two export shapes are accepted:
+ * Import support for AutoEq (https://github.com/jaakkopasanen/AutoEq) headphone correction presets.
+ * Two export shapes are accepted:
  *
  * - ParametricEQ text: a `Preamp: -6.5 dB` line plus `Filter N: ON PK Fc 105 Hz Gain -3.2 dB Q
  *   0.70` lines (PK peaking, LSC low shelf, HSC high shelf; OFF filters are skipped).
@@ -66,7 +66,7 @@ private val PREAMP_REGEX = Regex("""(?im)^\s*Preamp:\s*(-?\d+(?:\.\d+)?)\s*dB"""
 
 private val FILTER_REGEX =
     Regex(
-        """(?im)^\s*Filter\s+\d+:\s+(ON|OFF)\s+(PK|LSC|HSC|LP|HP|BP|NOTCH|AP)\s+Fc\s+(\d+(?:\.\d+)?)\s*Hz\s+Gain\s+(-?\d+(?:\.\d+)?)\s*dB\s+Q\s+(\d+(?:\.\d+)?)"""
+        """(?im)^\s*Filter\s+\d+:\s+(ON|OFF)\s+(PK|LSC|HSC|LP|HP|BP|NOTCH|AP)\s+Fc\s+(\d+(?:\.\d+)?)\s*Hz\s+Gain\s+(-?\d+(?:\.\d+)?)\s*dB\s+Q\s+(\d+(?:\.\d+)?)""",
     )
 
 private val GRAPHIC_EQ_REGEX = Regex("""(?im)^\s*GraphicEQ:\s*(.+)$""")
@@ -81,9 +81,13 @@ fun looksLikeAutoEq(text: String): Boolean =
  */
 fun parseAutoEq(text: String): AutoEqPreset? {
     val preampDb =
-        PREAMP_REGEX.find(text)?.groupValues?.get(1)?.toFloatOrNull()?.coerceIn(
-            EqLimits.PREAMP_GAIN_DB
-        ) ?: 0f
+        PREAMP_REGEX.find(text)
+            ?.groupValues
+            ?.get(1)
+            ?.toFloatOrNull()
+            ?.coerceIn(
+                EqLimits.PREAMP_GAIN_DB,
+            ) ?: 0f
 
     val filters =
         FILTER_REGEX.findAll(text)
@@ -107,13 +111,12 @@ fun parseAutoEq(text: String): AutoEqPreset? {
             .toList()
 
     if (filters.isNotEmpty()) {
-        val gains =
-            EQ_BAND_FREQUENCIES_HZ.map { bandHz ->
-                filters
-                    .sumOf { magnitudeDb(it, bandHz.toDouble()) }
-                    .toFloat()
-                    .coerceIn(EqLimits.BAND_GAIN_DB)
-            }
+        val gains = EQ_BAND_FREQUENCIES_HZ.map { bandHz ->
+            filters
+                .sumOf { magnitudeDb(it, bandHz.toDouble()) }
+                .toFloat()
+                .coerceIn(EqLimits.BAND_GAIN_DB)
+        }
         return AutoEqPreset(preampDb, gains, filters.size)
     }
 
@@ -131,12 +134,13 @@ fun parseAutoEq(text: String): AutoEqPreset? {
             .sortedBy { it.first }
     if (points.isEmpty()) return null
 
-    val gains =
-        EQ_BAND_FREQUENCIES_HZ.map { bandHz ->
-            interpolateLogFrequency(points, bandHz.toDouble()).toFloat().coerceIn(
-                EqLimits.BAND_GAIN_DB
+    val gains = EQ_BAND_FREQUENCIES_HZ.map { bandHz ->
+        interpolateLogFrequency(points, bandHz.toDouble())
+            .toFloat()
+            .coerceIn(
+                EqLimits.BAND_GAIN_DB,
             )
-        }
+    }
     return AutoEqPreset(preampDb, gains, points.size)
 }
 

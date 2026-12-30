@@ -313,15 +313,14 @@ fun PresetsScreen(viewModel: EqViewModel) {
 }
 
 /** Display name of a picked document, or null when the provider doesn't report one. */
-private fun displayName(context: Context, uri: android.net.Uri): String? =
-    runCatching {
-            context.contentResolver
-                .query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
-                ?.use { cursor ->
-                    if (cursor.moveToFirst()) cursor.getString(0) else null
-                }
+private fun displayName(context: Context, uri: android.net.Uri): String? = runCatching {
+    context.contentResolver
+        .query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+        ?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0) else null
         }
-        .getOrNull()
+}
+    .getOrNull()
 
 /**
  * Writes [json] (one preset's [com.auroraeq.app.data.store.presetToJson] shape) to this app's
