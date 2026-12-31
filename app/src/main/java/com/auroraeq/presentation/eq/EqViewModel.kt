@@ -51,6 +51,9 @@ class EqViewModel(application: Application) : AndroidViewModel(application) {
     // Named full-chain presets (see com.auroraeq.app.domain.model.Preset)
     val presets: StateFlow<List<Preset>> = repository.presets
 
+    /** Id of the last applied preset, for the Active marker in the Presets list. */
+    val activePresetId: StateFlow<String?> = repository.activePresetId
+
     fun saveCurrentAsPreset(name: String) = repository.saveCurrentAsPreset(name)
 
     fun applyPreset(id: String) = repository.applyPreset(id)

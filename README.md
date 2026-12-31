@@ -26,7 +26,9 @@ exports a preset or app log.
   presets.
 - Import [AutoEq](https://github.com/jaakkopasanen/AutoEq) headphone correction
   presets (ParametricEQ or GraphicEQ text), converted onto the 31-band EQ with
-  the AutoEq preamp kept for headroom.
+  the AutoEq preamp kept for headroom. Imported presets carry an "AutoEq" label
+  in the Presets list, and the last applied preset (manual, automatic profile,
+  or automation) is marked "Active".
 - Automatic profiles: assign a preset per app detected playing (media session,
   needs notification access), applied with debounce when the playing app
   changes.

@@ -11,6 +11,7 @@ import org.json.JSONObject
 private const val TAG = "PresetStore"
 private const val PREFS_NAME = "aurora_eq_prefs"
 private const val KEY_PRESETS = "presets_v1"
+private const val KEY_ACTIVE_PRESET_ID = "active_preset_id"
 
 /**
  * Persists named [Preset] snapshots — each a full [SignalChainState], not just the 31-band EQ curve
@@ -42,6 +43,19 @@ class PresetStore(context: Context) {
     fun savePresets(presets: List<Preset>) {
         prefs.edit().putString(KEY_PRESETS, presetsToJson(presets)).apply()
     }
+
+    /** Id of the preset last applied (manual, auto profile, or automation), if any. */
+    fun loadActivePresetId(): String? = prefs.getString(KEY_ACTIVE_PRESET_ID, null)
+
+    fun saveActivePresetId(id: String?) {
+        prefs
+            .edit()
+            .apply {
+                if (id == null) remove(KEY_ACTIVE_PRESET_ID)
+                else putString(KEY_ACTIVE_PRESET_ID, id)
+            }
+            .apply()
+    }
 }
 
 /**
@@ -55,6 +69,7 @@ internal fun presetToJson(preset: Preset): JSONObject =
         put("id", preset.id)
         put("name", preset.name)
         put("chain", chainStateToJson(preset.chain))
+        preset.source?.let { put("source", it) }
     }
 
 /**
@@ -88,6 +103,7 @@ private fun parsePresetJsonObject(obj: JSONObject): Preset =
         id = obj.getString("id"),
         name = obj.getString("name"),
         chain = parseChainStateJson(obj.getJSONObject("chain").toString()),
+        source = obj.optString("source").takeIf { it.isNotEmpty() },
     )
 
 /**

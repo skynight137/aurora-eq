@@ -1,8 +1,10 @@
 package com.auroraeq.app.data.store
 
+import com.auroraeq.app.domain.model.PRESET_SOURCE_AUTOEQ
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -175,5 +177,37 @@ class PresetStoreTest {
 
         assertTrue(presets.isEmpty())
         assertEquals("Saved presets were corrupted and could not be loaded.", reported)
+    }
+
+    @Test
+    fun `autoeq source round-trips and legacy presets without source parse as null`() {
+        val raw =
+            JSONArray()
+                .apply {
+                    put(
+                        JSONObject().apply {
+                            put("id", "ae-1")
+                            put("name", "HD 600")
+                            put("chain", JSONObject())
+                            put("source", PRESET_SOURCE_AUTOEQ)
+                        },
+                    )
+                    put(
+                        JSONObject().apply {
+                            put("id", "old-1")
+                            put("name", "Legacy")
+                            put("chain", JSONObject())
+                        },
+                    )
+                }
+                .toString()
+
+        val presets = parsePresetsJson(raw)
+
+        assertEquals(PRESET_SOURCE_AUTOEQ, presets[0].source)
+        assertNull(presets[1].source)
+        val reParsed = parsePresetsJson(presetsToJson(presets))
+        assertEquals(PRESET_SOURCE_AUTOEQ, reParsed[0].source)
+        assertNull(reParsed[1].source)
     }
 }
