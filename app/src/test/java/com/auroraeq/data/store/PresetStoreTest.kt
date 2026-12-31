@@ -1,9 +1,9 @@
 package com.auroraeq.app.data.store
 
+import com.auroraeq.app.domain.model.PRESET_SOURCE_AUTOEQ
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
-import com.auroraeq.app.domain.model.PRESET_SOURCE_AUTOEQ
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test

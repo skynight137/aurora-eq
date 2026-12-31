@@ -48,9 +48,13 @@ class PresetStore(context: Context) {
     fun loadActivePresetId(): String? = prefs.getString(KEY_ACTIVE_PRESET_ID, null)
 
     fun saveActivePresetId(id: String?) {
-        prefs.edit().apply {
-            if (id == null) remove(KEY_ACTIVE_PRESET_ID) else putString(KEY_ACTIVE_PRESET_ID, id)
-        }.apply()
+        prefs
+            .edit()
+            .apply {
+                if (id == null) remove(KEY_ACTIVE_PRESET_ID)
+                else putString(KEY_ACTIVE_PRESET_ID, id)
+            }
+            .apply()
     }
 }
 

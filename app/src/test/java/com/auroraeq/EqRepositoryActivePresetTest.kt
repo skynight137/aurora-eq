@@ -26,11 +26,7 @@ class EqRepositoryActivePresetTest {
 
     @Before
     fun clearPrefs() {
-        context
-            .getSharedPreferences("aurora_eq_prefs", Context.MODE_PRIVATE)
-            .edit()
-            .clear()
-            .apply()
+        context.getSharedPreferences("aurora_eq_prefs", Context.MODE_PRIVATE).edit().clear().apply()
     }
 
     private fun newRepository() = EqRepository(ChainStore(context), PresetStore(context))
