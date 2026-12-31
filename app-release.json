@@ -1,10 +1,10 @@
 {
-  "created_at": "2026-12-31T20:59:02.525Z",
-  "version": "1.1.0-dev.8",
-  "description": "AuroraEQ 1.1.0-dev.8 development release.",
-  "download_url": "https://github.com/xi-mobiles/aurora-eq/releases/download/v1.1.0-dev.8/AuroraEQ-1.1.0-dev.8.apk",
-  "signature_download_url": "https://github.com/xi-mobiles/aurora-eq/releases/download/v1.1.0-dev.8/AuroraEQ-1.1.0-dev.8.apk.asc",
+  "created_at": "2026-12-31T21:27:28.311Z",
+  "version": "1.1.0-dev.9",
+  "description": "AuroraEQ 1.1.0-dev.9 development release.",
+  "download_url": "https://github.com/xi-mobiles/aurora-eq/releases/download/v1.1.0-dev.9/AuroraEQ-1.1.0-dev.9.apk",
+  "signature_download_url": "https://github.com/xi-mobiles/aurora-eq/releases/download/v1.1.0-dev.9/AuroraEQ-1.1.0-dev.9.apk.asc",
   "signature_key_fingerprint": "384AF0D568380F237C0C4813E43BF7291B1BBB90",
-  "sha256": "0e425efcfceac4a5ad741e5c6603655105b1123baca131d5fd0d39e1a037cd5a",
-  "size_bytes": 1693417
+  "sha256": "80dddd96d5d26f7d4b72d85dc173e63f14db8bc95b25b0a1694729ef58248872",
+  "size_bytes": 1693411
 }
