@@ -16,7 +16,7 @@ import org.json.JSONObject
  * Downloading and installing stay manual on the release page.
  */
 const val RELEASES_API_URL =
-    "https://api.github.com/repos/skynight137/aurora-eq/releases?per_page=20"
+    "https://api.github.com/repos/xi-mobiles/aurora-eq/releases?per_page=20"
 
 /** Which releases the update check considers. Beta includes dev prereleases. */
 enum class UpdateChannel {

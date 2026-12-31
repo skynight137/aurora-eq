@@ -1,7 +1,7 @@
 # Aurora EQ
 
-[![Release](https://img.shields.io/github/v/release/skynight137/aurora-eq)](https://github.com/skynight137/aurora-eq/releases)
-[![Build](https://github.com/skynight137/aurora-eq/actions/workflows/build_pull_request.yml/badge.svg)](https://github.com/skynight137/aurora-eq/actions/workflows/build_pull_request.yml)
+[![Release](https://img.shields.io/github/v/release/xi-mobiles/aurora-eq)](https://github.com/xi-mobiles/aurora-eq/releases)
+[![Build](https://github.com/xi-mobiles/aurora-eq/actions/workflows/build_pull_request.yml/badge.svg)](https://github.com/xi-mobiles/aurora-eq/actions/workflows/build_pull_request.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 Aurora EQ is an Android system-wide audio equalizer with a liquid-glass
@@ -80,7 +80,7 @@ Accessibility Service and does not read screen text or collect personal data.
 
 The `INTERNET` permission is used for exactly one thing: when the user taps
 **Check for updates** in Settings, the app queries the GitHub Releases API
-(`api.github.com/repos/skynight137/aurora-eq/releases`) once to compare the
+(`api.github.com/repos/xi-mobiles/aurora-eq/releases`) once to compare the
 newest release on the chosen update channel (Stable, or Beta including dev
 prereleases) with the installed one. No other feature uses the
 network, nothing is checked in the background, and no personal data is sent.
@@ -170,7 +170,7 @@ in Settings queries the GitHub Releases API once and reports whether a newer
 version exists on the chosen channel (Stable | Beta); downloading and
 installing stay manual on the Aurora EQ
 GitHub Releases page. [Obtainium](https://github.com/ImranR98/Obtainium) users can add
-this repository (`https://github.com/skynight137/aurora-eq`) as a GitHub source;
+this repository (`https://github.com/xi-mobiles/aurora-eq`) as a GitHub source;
 release APK assets are named `AuroraEQ-<version>.apk`. `app-release.json` is published metadata for release tooling and
 distribution records; the app does not fetch or parse it.
 

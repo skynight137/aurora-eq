@@ -11,12 +11,12 @@ class UpdateCheckerTest {
     fun `parses tag and url from a latest release body`() {
         val json =
             """
-            {"tag_name":"v1.1.0","html_url":"https://github.com/skynight137/aurora-eq/releases/tag/v1.1.0","draft":false}
+            {"tag_name":"v1.1.0","html_url":"https://github.com/xi-mobiles/aurora-eq/releases/tag/v1.1.0","draft":false}
             """
                 .trimIndent()
 
         assertEquals(
-            "v1.1.0" to "https://github.com/skynight137/aurora-eq/releases/tag/v1.1.0",
+            "v1.1.0" to "https://github.com/xi-mobiles/aurora-eq/releases/tag/v1.1.0",
             parseLatestRelease(json),
         )
     }
