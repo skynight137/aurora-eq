@@ -1,3 +1,9 @@
+## [1.1.0-dev.8](https://github.com/xi-mobiles/aurora-eq/compare/v1.1.0-dev.7...v1.1.0-dev.8) (2026-12-31)
+
+### Features
+
+* **updates:** in-app download and install; active preset dirty-check ([ad06ed7](https://github.com/xi-mobiles/aurora-eq/commit/ad06ed729be824a423bc4f91c7d048ccad4035f0))
+
 ## [1.1.0-dev.7](https://github.com/xi-mobiles/aurora-eq/compare/v1.1.0-dev.6...v1.1.0-dev.7) (2026-12-31)
 
 ### Features
