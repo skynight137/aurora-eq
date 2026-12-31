@@ -12,6 +12,7 @@ private const val TAG = "PresetStore"
 private const val PREFS_NAME = "aurora_eq_prefs"
 private const val KEY_PRESETS = "presets_v1"
 private const val KEY_ACTIVE_PRESET_ID = "active_preset_id"
+private const val KEY_AUTOPILOT_ENABLED = "autopilot_enabled"
 
 /**
  * Persists named [Preset] snapshots — each a full [SignalChainState], not just the 31-band EQ curve
@@ -46,6 +47,12 @@ class PresetStore(context: Context) {
 
     /** Id of the preset last applied (manual, auto profile, or automation), if any. */
     fun loadActivePresetId(): String? = prefs.getString(KEY_ACTIVE_PRESET_ID, null)
+
+    fun loadAutopilotEnabled(): Boolean = prefs.getBoolean(KEY_AUTOPILOT_ENABLED, false)
+
+    fun saveAutopilotEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_AUTOPILOT_ENABLED, enabled).apply()
+    }
 
     fun saveActivePresetId(id: String?) {
         prefs

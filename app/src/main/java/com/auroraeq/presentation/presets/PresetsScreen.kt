@@ -1,7 +1,9 @@
 package com.auroraeq.app.presentation.presets
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -42,14 +44,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.auroraeq.app.domain.autoeq.looksLikeAutoEq
+import com.auroraeq.app.domain.genre.GENRE_ID_PREFIX
+import com.auroraeq.app.domain.genre.GENRE_PRESETS
 import com.auroraeq.app.domain.model.PRESET_SOURCE_AUTOEQ
 import com.auroraeq.app.domain.model.Preset
 import com.auroraeq.app.presentation.eq.EqViewModel
 import com.auroraeq.app.presentation.theme.GlassButton
 import com.auroraeq.app.presentation.theme.GlassColors
 import com.auroraeq.app.presentation.theme.GlassPanel
+import com.auroraeq.app.presentation.theme.GlassToggle
 import java.io.ByteArrayOutputStream
 import java.io.File
 
@@ -72,6 +78,8 @@ private const val MAX_IMPORT_FILE_BYTES = 5 * 1024 * 1024
 fun PresetsScreen(viewModel: EqViewModel) {
     val presets by viewModel.presets.collectAsState()
     val activePresetId by viewModel.activePresetId.collectAsState()
+    val autopilotEnabled by viewModel.autopilotEnabled.collectAsState()
+    val autopilotSignal by viewModel.autopilotSignal.collectAsState()
     val context = LocalContext.current
     var showSaveDialog by remember { mutableStateOf(false) }
     var renameTarget by remember { mutableStateOf<Preset?>(null) }
@@ -150,6 +158,21 @@ fun PresetsScreen(viewModel: EqViewModel) {
             // EqRepository.errorEvents -> AppNavigation's shared Toast pipeline.
         }
 
+    val recordAudioLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                viewModel.setAutopilotEnabled(true)
+            } else {
+                Toast.makeText(
+                        context,
+                        "Autopilot needs microphone permission to read the output spectrum. " +
+                            "No audio is recorded.",
+                        Toast.LENGTH_LONG,
+                    )
+                    .show()
+            }
+        }
+
     Column(
         modifier =
             Modifier.fillMaxSize()
@@ -203,6 +226,77 @@ fun PresetsScreen(viewModel: EqViewModel) {
             fontSize = 13.sp,
             lineHeight = 18.sp,
         )
+
+        Text(
+            "Genre presets (built-in)",
+            color = GlassColors.TextPrimary,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+        )
+        GENRE_PRESETS.chunked(4).forEach { row ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                row.forEach { genre ->
+                    val active = activePresetId == GENRE_ID_PREFIX + genre.id
+                    GlassButton(
+                        label = if (active) "● ${genre.name}" else genre.name,
+                        onClick = { viewModel.applyGenrePreset(genre.id) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                repeat(4 - row.size) { Column(modifier = Modifier.weight(1f)) {} }
+            }
+        }
+
+        GlassPanel(modifier = Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        "Autopilot EQ",
+                        color = GlassColors.TextPrimary,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    GlassToggle(
+                        checked = autopilotEnabled,
+                        onCheckedChange = { enabled ->
+                            if (!enabled) {
+                                viewModel.setAutopilotEnabled(false)
+                            } else if (
+                                ContextCompat.checkSelfPermission(
+                                    context,
+                                    Manifest.permission.RECORD_AUDIO,
+                                ) == PackageManager.PERMISSION_GRANTED
+                            ) {
+                                viewModel.setAutopilotEnabled(true)
+                            } else {
+                                recordAudioLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                            }
+                        },
+                    )
+                }
+                Text(
+                    when {
+                        !autopilotEnabled ->
+                            "Off. Your own curve plays untouched. On: band gains adapt ±3 dB " +
+                                "to the live output spectrum; turning off restores your curve."
+                        autopilotSignal -> "On — adapting to the live spectrum."
+                        else ->
+                            "On — no spectrum signal yet. Play audio; some devices do not " +
+                                "expose the output mix, then autopilot stays at your curve."
+                    },
+                    color = GlassColors.TextSecondary,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                )
+            }
+        }
 
         GlassButton(label = "Save current as new preset", onClick = { showSaveDialog = true })
 
