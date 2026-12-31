@@ -29,6 +29,13 @@ exports a preset or app log.
   the AutoEq preamp kept for headroom. Imported presets carry an "AutoEq" label
   in the Presets list, and the last applied preset (manual, automatic profile,
   or automation) is marked "Active".
+- Built-in genre presets (Flat, Bass, Vocal, Jazz, Classic, Rock, Pop) in the
+  Presets menu, marked Active when applied.
+- Autopilot EQ (optional, off by default): band gains adapt within ±3 dB to the
+  live output spectrum (Visualizer on session 0; needs microphone permission,
+  no audio is recorded or stored). Turning it off restores your own curve.
+  Some devices do not expose the output mix; then autopilot reports no signal
+  and leaves your curve untouched.
 - Automatic profiles: assign a preset per app detected playing (media session,
   needs notification access), applied with debounce when the playing app
   changes.

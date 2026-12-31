@@ -58,6 +58,13 @@ class EqViewModel(application: Application) : AndroidViewModel(application) {
 
     fun applyPreset(id: String) = repository.applyPreset(id)
 
+    fun applyGenrePreset(genreId: String) = repository.applyGenrePreset(genreId)
+
+    val autopilotEnabled: StateFlow<Boolean> = repository.autopilotEnabled
+    val autopilotSignal: StateFlow<Boolean> = repository.autopilotSignal
+
+    fun setAutopilotEnabled(enabled: Boolean) = repository.setAutopilotEnabled(enabled)
+
     fun resetAllProcessing() = repository.resetAllProcessing()
 
     fun renamePreset(id: String, newName: String) = repository.renamePreset(id, newName)

@@ -3,6 +3,7 @@ package com.auroraeq.app.data.repository
 import android.os.Handler
 import android.os.Looper
 import com.auroraeq.app.data.audio.DynamicsEngineManager
+import com.auroraeq.app.data.audio.SpectrumCapture
 import com.auroraeq.app.data.store.AutoProfileStore
 import com.auroraeq.app.data.store.ChainStore
 import com.auroraeq.app.data.store.MAX_DETECTED_APPS
@@ -11,6 +12,11 @@ import com.auroraeq.app.data.store.parseImportedPresetsJson
 import com.auroraeq.app.data.store.presetToJson
 import com.auroraeq.app.data.store.presetsToJson
 import com.auroraeq.app.domain.autoeq.parseAutoEq
+import com.auroraeq.app.domain.autopilot.bandEnergiesDb
+import com.auroraeq.app.domain.autopilot.hasSignal
+import com.auroraeq.app.domain.autopilot.nextAutopilotOffsets
+import com.auroraeq.app.domain.genre.GENRE_ID_PREFIX
+import com.auroraeq.app.domain.genre.genrePresetById
 import com.auroraeq.app.domain.model.EqChannelState
 import com.auroraeq.app.domain.model.EqLimits
 import com.auroraeq.app.domain.model.EqUiState
@@ -103,13 +109,100 @@ class EqRepository(
      */
     private val _activePresetId =
         MutableStateFlow(
-            presetStore.loadActivePresetId()?.takeIf { id -> _presets.value.any { it.id == id } },
+            presetStore.loadActivePresetId()?.takeIf { id ->
+                id.startsWith(GENRE_ID_PREFIX) || _presets.value.any { it.id == id }
+            },
         )
     val activePresetId: StateFlow<String?> = _activePresetId.asStateFlow()
 
     private fun markActivePreset(id: String?) {
         _activePresetId.value = id
         presetStore.saveActivePresetId(id)
+    }
+
+    // ---- Autopilot EQ (adaptive offsets following the live spectrum) ----
+
+    private val _autopilotEnabled = MutableStateFlow(presetStore.loadAutopilotEnabled())
+    val autopilotEnabled: StateFlow<Boolean> = _autopilotEnabled.asStateFlow()
+
+    /** True while Visualizer captures carry audible signal; false = silent/no session 0 data. */
+    private val _autopilotSignal = MutableStateFlow(false)
+    val autopilotSignal: StateFlow<Boolean> = _autopilotSignal.asStateFlow()
+
+    private var autopilotOffsets: List<Float> = List(31) { 0f }
+    private val spectrumCapture = SpectrumCapture { fft, samplingRate -> onSpectrum(fft, samplingRate) }
+
+    /**
+     * Turns autopilot on/off. On starts Visualizer session 0 capture (needs RECORD_AUDIO granted
+     * by the UI first); off stops capture and reapplies the user's own chain untouched.
+     */
+    fun setAutopilotEnabled(enabled: Boolean) =
+        synchronized(lock) {
+            _autopilotEnabled.value = enabled
+            presetStore.saveAutopilotEnabled(enabled)
+            if (enabled) {
+                autopilotOffsets = List(31) { 0f }
+                if (!spectrumCapture.start()) {
+                    _autopilotSignal.value = false
+                    _errorEvents.tryEmit(
+                        "Autopilot could not access the output spectrum on this device.",
+                    )
+                }
+            } else {
+                spectrumCapture.stop()
+                _autopilotSignal.value = false
+                autopilotOffsets = List(31) { 0f }
+                engine.applyChain(_uiState.value.chain)
+            }
+        }
+
+    private fun onSpectrum(fft: ByteArray, samplingRateMilliHz: Int) =
+        synchronized(lock) {
+            if (!_autopilotEnabled.value) return@synchronized
+            val energies = bandEnergiesDb(fft, samplingRateMilliHz)
+            _autopilotSignal.value = hasSignal(energies)
+            autopilotOffsets = nextAutopilotOffsets(autopilotOffsets, energies)
+            val chain = _uiState.value.chain
+            val offsets = autopilotOffsets
+            engine.applyChain(
+                chain.copy(
+                    eq =
+                        chain.eq.copy(
+                            left =
+                                chain.eq.left.copy(
+                                    bandGainsDb =
+                                        chain.eq.left.bandGainsDb.mapIndexed { i, gain ->
+                                            (gain + offsets[i]).coerceIn(-12f, 12f)
+                                        },
+                                ),
+                            right =
+                                chain.eq.right.copy(
+                                    bandGainsDb =
+                                        chain.eq.right.bandGainsDb.mapIndexed { i, gain ->
+                                            (gain + offsets[i]).coerceIn(-12f, 12f)
+                                        },
+                                ),
+                        ),
+                ),
+            )
+        }
+
+    /** Applies a built-in genre preset curve; marks it active as "genre:<id>". */
+    fun applyGenrePreset(genreId: String) {
+        val genre = genrePresetById(genreId) ?: return
+        autoProfileDecider.noteManualApply(GENRE_ID_PREFIX + genreId, System.currentTimeMillis())
+        markActivePreset(GENRE_ID_PREFIX + genreId)
+        updateChain { chain ->
+            chain.copy(
+                preamp = chain.preamp.copy(enabled = true, gainDb = genre.preampGainDb),
+                eq =
+                    chain.eq.copy(
+                        enabled = true,
+                        left = chain.eq.left.copy(bandGainsDb = genre.bandGainsDb),
+                        right = chain.eq.right.copy(bandGainsDb = genre.bandGainsDb),
+                    ),
+            )
+        }
     }
 
     // ---- Automatic profiles (playing app -> preset) ----
