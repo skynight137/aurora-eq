@@ -16,7 +16,8 @@ data class GenrePreset(val id: String, val name: String, val anchors: List<Pair<
 
     /** Preamp compensation so the biggest boost does not just clip: -60% of max boost. */
     val preampGainDb: Float
-        get() = -(bandGainsDb.maxOrNull() ?: 0f).coerceAtLeast(0f) * 0.6f
+        get() =
+            ((bandGainsDb.maxOrNull() ?: 0f).coerceAtLeast(0f) * -0.6f).takeIf { it != 0f } ?: 0f
 }
 
 /** Active-preset id prefix for genre presets, e.g. "genre:jazz". */
