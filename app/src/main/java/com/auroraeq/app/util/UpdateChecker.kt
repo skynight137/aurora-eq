@@ -149,8 +149,8 @@ private fun splitVersion(version: String): Pair<List<Int>, List<String>> {
 
 /**
  * Decides the user-facing result from the installed version and the newest release on [channel].
- * UpToDate carries the channel and its latest tag so the message can show the channel took
- * effect even when the installed build is newer than that channel's latest (no downgrade).
+ * UpToDate carries the channel and its latest tag so the message can show the channel took effect
+ * even when the installed build is newer than that channel's latest (no downgrade).
  */
 fun evaluateUpdate(
     currentVersion: String,
@@ -196,5 +196,6 @@ suspend fun checkForUpdate(currentVersion: String, channel: UpdateChannel): Upda
         }
             .getOrNull()
         if (body == null) UpdateCheckResult.Failed
-        else evaluateUpdate(currentVersion, pickLatestRelease(parseReleases(body), channel), channel)
+        else
+            evaluateUpdate(currentVersion, pickLatestRelease(parseReleases(body), channel), channel)
     }
