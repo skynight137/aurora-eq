@@ -13,6 +13,7 @@ import com.auroraeq.app.data.store.presetToJson
 import com.auroraeq.app.data.store.presetsToJson
 import com.auroraeq.app.domain.autoeq.parseAutoEq
 import com.auroraeq.app.domain.autopilot.bandEnergiesDb
+import com.auroraeq.app.domain.autopilot.effectiveBandGainDb
 import com.auroraeq.app.domain.autopilot.hasSignal
 import com.auroraeq.app.domain.autopilot.nextAutopilotOffsets
 import com.auroraeq.app.domain.genre.GENRE_ID_PREFIX
@@ -150,6 +151,10 @@ class EqRepository(
     val autopilotSignal: StateFlow<Boolean> = _autopilotSignal.asStateFlow()
 
     private var autopilotOffsets: List<Float> = List(31) { 0f }
+
+    /** Live per-band autopilot offsets for the EQ screen; never persisted into the user curve. */
+    private val _autopilotOffsets = MutableStateFlow(List(31) { 0f })
+    val autopilotOffsetsFlow: StateFlow<List<Float>> = _autopilotOffsets.asStateFlow()
     private val spectrumCapture = SpectrumCapture { fft, samplingRate ->
         onSpectrum(fft, samplingRate)
     }
@@ -164,6 +169,7 @@ class EqRepository(
             presetStore.saveAutopilotEnabled(enabled)
             if (enabled) {
                 autopilotOffsets = List(31) { 0f }
+                _autopilotOffsets.value = autopilotOffsets
                 if (!spectrumCapture.start()) {
                     _autopilotSignal.value = false
                     _errorEvents.tryEmit(
@@ -174,6 +180,7 @@ class EqRepository(
                 spectrumCapture.stop()
                 _autopilotSignal.value = false
                 autopilotOffsets = List(31) { 0f }
+                _autopilotOffsets.value = autopilotOffsets
                 engine.applyChain(_uiState.value.chain)
             }
         }
@@ -184,6 +191,7 @@ class EqRepository(
             val energies = bandEnergiesDb(fft, samplingRateMilliHz)
             _autopilotSignal.value = hasSignal(energies)
             autopilotOffsets = nextAutopilotOffsets(autopilotOffsets, energies)
+            _autopilotOffsets.value = autopilotOffsets
             val chain = _uiState.value.chain
             val offsets = autopilotOffsets
             engine.applyChain(
@@ -194,14 +202,14 @@ class EqRepository(
                                 chain.eq.left.copy(
                                     bandGainsDb =
                                         chain.eq.left.bandGainsDb.mapIndexed { i, gain ->
-                                            (gain + offsets[i]).coerceIn(-12f, 12f)
+                                            effectiveBandGainDb(gain, offsets[i])
                                         },
                                 ),
                             right =
                                 chain.eq.right.copy(
                                     bandGainsDb =
                                         chain.eq.right.bandGainsDb.mapIndexed { i, gain ->
-                                            (gain + offsets[i]).coerceIn(-12f, 12f)
+                                            effectiveBandGainDb(gain, offsets[i])
                                         },
                                 ),
                         ),
@@ -209,7 +217,12 @@ class EqRepository(
             )
         }
 
-    /** Applies a built-in genre preset curve; marks it active as "genre:<id>". */
+    /**
+     * Applies a built-in genre curve from the EQ menu: band gains both channels plus the genre's
+     * preamp compensation, nothing else — every other stage keeps the user's settings. The
+     * full-preset Active marker clears (the chain no longer equals that preset); the genre marker
+     * itself is derived from the live bands, so a manual band edit clears it.
+     */
     fun applyGenrePreset(genreId: String) {
         val genre = genrePresetById(genreId) ?: return
         autoProfileDecider.noteManualApply(GENRE_ID_PREFIX + genreId, System.currentTimeMillis())
@@ -224,7 +237,7 @@ class EqRepository(
                         right = _uiState.value.chain.eq.right.copy(bandGainsDb = genre.bandGainsDb),
                     ),
             )
-        markActivePreset(GENRE_ID_PREFIX + genreId, result)
+        markActivePreset(null)
         updateChain(fromPreset = true) { result }
     }
 

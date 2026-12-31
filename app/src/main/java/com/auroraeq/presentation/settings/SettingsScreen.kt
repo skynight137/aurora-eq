@@ -17,6 +17,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +30,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.auroraeq.app.BuildConfig
 import com.auroraeq.app.presentation.eq.EqViewModel
 import com.auroraeq.app.presentation.theme.GlassButton
@@ -65,6 +69,24 @@ fun SettingsScreen(viewModel: EqViewModel) {
         )
     }
     val scope = rememberCoroutineScope()
+    var installAllowed by remember {
+        mutableStateOf(
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+                context.packageManager.canRequestPackageInstalls(),
+        )
+    }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                installAllowed =
+                    Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+                        context.packageManager.canRequestPackageInstalls()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     Column(
         modifier =
@@ -218,6 +240,33 @@ fun SettingsScreen(viewModel: EqViewModel) {
                         }
                     },
                 )
+                Text(
+                    if (installAllowed) {
+                        "Install permission: allowed. When an update is available, a " +
+                            "\"Download & install\" button appears here."
+                    } else {
+                        "Install permission: not allowed yet. Grant it now, or when an " +
+                            "update is available the \"Download & install\" button here " +
+                            "will ask for it."
+                    },
+                    color = GlassColors.TextSecondary,
+                    fontSize = 13.sp,
+                )
+                if (!installAllowed) {
+                    GlassButton(
+                        label = "Grant install permission",
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(
+                                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                        Uri.parse("package:" + context.packageName),
+                                    ),
+                                )
+                            }
+                        },
+                    )
+                }
                 when (val result = updateResult) {
                     is UpdateCheckResult.UpToDate ->
                         Text(

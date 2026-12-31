@@ -50,4 +50,12 @@ class AutopilotTest {
         val offsets = nextAutopilotOffsets(List(EQ_BAND_COUNT) { 0f }, energies)
         assertTrue(offsets.all { kotlin.math.abs(it) < 1f })
     }
+
+    @Test
+    fun `effective band gain is user plus offset clamped to band range`() {
+        assertEquals(3.5f, effectiveBandGainDb(2f, 1.5f), 0.001f)
+        assertEquals(12f, effectiveBandGainDb(11f, 3f), 0.001f)
+        assertEquals(-12f, effectiveBandGainDb(-11f, -3f), 0.001f)
+        assertEquals(2f, effectiveBandGainDb(2f, 0f), 0.001f)
+    }
 }

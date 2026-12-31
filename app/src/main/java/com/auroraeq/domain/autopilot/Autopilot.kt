@@ -100,3 +100,7 @@ fun nextAutopilotOffsets(previous: List<Float>, bandEnergiesDb: List<Float>): Li
         prev + SMOOTHING * (targets[i] - prev)
     }
 }
+
+/** Gain actually applied to a band: the user's own gain plus the autopilot offset, clamped. */
+fun effectiveBandGainDb(userGainDb: Float, offsetDb: Float): Float =
+    (userGainDb + offsetDb).coerceIn(-12f, 12f)
