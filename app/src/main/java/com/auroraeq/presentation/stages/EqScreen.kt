@@ -211,7 +211,7 @@ fun EqScreen(viewModel: EqViewModel) {
                     Text(
                         formatDb(
                             if (autopilotEnabled) effectiveBandGainDb(displayedGain, offset)
-                            else displayedGain
+                            else displayedGain,
                         ),
                         color = GlassColors.TextPrimary,
                         fontSize = 9.sp,

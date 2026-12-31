@@ -72,7 +72,7 @@ fun SettingsScreen(viewModel: EqViewModel) {
     var installAllowed by remember {
         mutableStateOf(
             Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
-                context.packageManager.canRequestPackageInstalls()
+                context.packageManager.canRequestPackageInstalls(),
         )
     }
     val lifecycleOwner = LocalLifecycleOwner.current
