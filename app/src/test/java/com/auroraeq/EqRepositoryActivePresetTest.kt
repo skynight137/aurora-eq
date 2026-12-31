@@ -77,4 +77,16 @@ class EqRepositoryActivePresetTest {
         )
         assertNull(repository.presets.value.first { it.name == "Mine" }.source)
     }
+
+    @Test
+    fun `manual chain edit clears active marker`() {
+        val repository = newRepository()
+        repository.saveCurrentAsPreset("One")
+        val preset = repository.presets.value.single()
+        repository.applyPreset(preset.id)
+        assertEquals(preset.id, repository.activePresetId.value)
+
+        repository.setPreampGain(3f)
+        assertNull(repository.activePresetId.value)
+    }
 }

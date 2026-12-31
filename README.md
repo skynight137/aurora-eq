@@ -174,11 +174,11 @@ The release pipeline:
 3. Builds and signs `AuroraEQ-<version>.apk`.
 4. Publishes the APK, detached signature, and release metadata to GitHub.
 
-The app does not contain an automatic updater. The **Check for updates** action
+The app does not update itself silently. The **Check for updates** action
 in Settings queries the GitHub Releases API once and reports whether a newer
-version exists on the chosen channel (Stable | Beta); downloading and
-installing stay manual on the Aurora EQ
-GitHub Releases page. [Obtainium](https://github.com/ImranR98/Obtainium) users can add
+version exists on the chosen channel (Stable | Beta); **Download & install**
+then downloads the release APK in-app with progress and opens the system
+installer, where the user confirms. The release page stays available too. [Obtainium](https://github.com/ImranR98/Obtainium) users can add
 this repository (`https://github.com/xi-mobiles/aurora-eq`) as a GitHub source;
 release APK assets are named `AuroraEQ-<version>.apk`. `app-release.json` is published metadata for release tooling and
 distribution records; the app does not fetch or parse it.

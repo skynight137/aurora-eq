@@ -1,6 +1,9 @@
 package com.auroraeq.app.presentation.settings
 
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,6 +41,7 @@ import com.auroraeq.app.util.buildLogShareIntent
 import com.auroraeq.app.util.buildReleasePageIntent
 import com.auroraeq.app.util.checkForUpdate
 import com.auroraeq.app.util.defaultUpdateChannel
+import com.auroraeq.app.util.downloadUpdateApk
 import com.auroraeq.app.util.loadUpdateChannel
 import com.auroraeq.app.util.saveUpdateChannel
 import com.auroraeq.app.util.upToDateMessage
@@ -49,6 +53,8 @@ fun SettingsScreen(viewModel: EqViewModel) {
     val context = LocalContext.current
     var showResetDialog by remember { mutableStateOf(false) }
     var updateChecking by remember { mutableStateOf(false) }
+    var updateDownloading by remember { mutableStateOf(false) }
+    var updateDownloadProgress by remember { mutableStateOf(-1) }
     var updateResult by remember { mutableStateOf<UpdateCheckResult?>(null) }
     var updateChannel by remember {
         mutableStateOf(
@@ -227,6 +233,86 @@ fun SettingsScreen(viewModel: EqViewModel) {
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
                         )
+                        if (result.apkUrl != null) {
+                            GlassButton(
+                                label =
+                                    when {
+                                        updateDownloading && updateDownloadProgress >= 0 ->
+                                            "Downloading… $updateDownloadProgress%"
+                                        updateDownloading -> "Downloading…"
+                                        else -> "Download & install"
+                                    },
+                                enabled = !updateDownloading,
+                                onClick = {
+                                    val apkUrl = result.apkUrl
+                                    updateDownloading = true
+                                    updateDownloadProgress = -1
+                                    scope.launch {
+                                        val file =
+                                            downloadUpdateApk(apkUrl, context.cacheDir) {
+                                                updateDownloadProgress = it
+                                            }
+                                        updateDownloading = false
+                                        if (file == null) {
+                                            Toast.makeText(
+                                                    context,
+                                                    "Update download failed — try again.",
+                                                    Toast.LENGTH_LONG,
+                                                )
+                                                .show()
+                                        } else if (
+                                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                                                !context.packageManager.canRequestPackageInstalls()
+                                        ) {
+                                            Toast.makeText(
+                                                    context,
+                                                    "Allow Aurora EQ to install updates, " +
+                                                        "then tap Download & install again.",
+                                                    Toast.LENGTH_LONG,
+                                                )
+                                                .show()
+                                            runCatching {
+                                                context.startActivity(
+                                                    Intent(
+                                                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                                        Uri.parse("package:" + context.packageName),
+                                                    ),
+                                                )
+                                            }
+                                        } else {
+                                            runCatching {
+                                                val uri =
+                                                    FileProvider.getUriForFile(
+                                                        context,
+                                                        "com.auroraeq.app.fileprovider",
+                                                        file,
+                                                    )
+                                                context.startActivity(
+                                                    Intent(Intent.ACTION_VIEW).apply {
+                                                        setDataAndType(
+                                                            uri,
+                                                            "application/vnd.android.package-archive",
+                                                        )
+                                                        addFlags(
+                                                            Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                                                                Intent.FLAG_ACTIVITY_NEW_TASK,
+                                                        )
+                                                    },
+                                                )
+                                            }
+                                                .onFailure {
+                                                    Toast.makeText(
+                                                            context,
+                                                            "Could not open the installer.",
+                                                            Toast.LENGTH_LONG,
+                                                        )
+                                                        .show()
+                                                }
+                                        }
+                                    }
+                                },
+                            )
+                        }
                         GlassButton(
                             label = "Open release page",
                             onClick = {

@@ -1,6 +1,7 @@
 package com.auroraeq.app.util
 
 import android.content.Context
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlinx.coroutines.Dispatchers
@@ -51,7 +52,13 @@ fun saveUpdateChannel(context: Context, channel: UpdateChannel) {
         .apply()
 }
 
-data class ReleaseInfo(val tag: String, val url: String, val prerelease: Boolean)
+data class ReleaseInfo(
+    val tag: String,
+    val url: String,
+    val prerelease: Boolean,
+    /** Direct APK asset download URL, when the release carries one. */
+    val apkUrl: String? = null,
+)
 
 /**
  * Parses a GitHub releases list body. Drafts and entries without tag/url are dropped. Pure so it is
@@ -66,21 +73,34 @@ fun parseReleases(json: String): List<ReleaseInfo> = runCatching {
             val tag = obj.optString("tag_name").trim()
             val url = obj.optString("html_url").trim()
             if (tag.isEmpty() || url.isEmpty()) continue
-            add(ReleaseInfo(tag, url, obj.optBoolean("prerelease")))
+            add(ReleaseInfo(tag, url, obj.optBoolean("prerelease"), parseApkAssetUrl(obj)))
         }
     }
 }
     .getOrDefault(emptyList())
 
+/** APK asset URL from a release object: first asset whose name ends in .apk. */
+private fun parseApkAssetUrl(release: JSONObject): String? {
+    val assets = release.optJSONArray("assets") ?: return null
+    for (i in 0 until assets.length()) {
+        val asset = assets.optJSONObject(i) ?: continue
+        val name = asset.optString("name")
+        val downloadUrl = asset.optString("browser_download_url").trim()
+        if (name.endsWith(".apk", ignoreCase = true) && downloadUrl.isNotEmpty()) {
+            return downloadUrl
+        }
+    }
+    return null
+}
+
 /**
- * Highest version visible on [channel] as (tag, url), or null when none. Stable hides prereleases;
- * Beta considers everything, so a dev build sees the next dev prerelease.
+ * Highest version visible on [channel], or null when none. Stable hides prereleases; Beta considers
+ * everything, so a dev build sees the next dev prerelease.
  */
-fun pickLatestRelease(releases: List<ReleaseInfo>, channel: UpdateChannel): Pair<String, String>? =
+fun pickLatestRelease(releases: List<ReleaseInfo>, channel: UpdateChannel): ReleaseInfo? =
     releases
         .filter { channel == UpdateChannel.BETA || !it.prerelease }
         .maxWithOrNull { a, b -> compareVersions(a.tag, b.tag) }
-        ?.let { it.tag to it.url }
 
 sealed interface UpdateCheckResult {
     data class UpToDate(
@@ -89,8 +109,11 @@ sealed interface UpdateCheckResult {
         val latestVersion: String,
     ) : UpdateCheckResult
 
-    data class UpdateAvailable(val latestVersion: String, val releaseUrl: String) :
-        UpdateCheckResult
+    data class UpdateAvailable(
+        val latestVersion: String,
+        val releaseUrl: String,
+        val apkUrl: String? = null,
+    ) : UpdateCheckResult
 
     data object Failed : UpdateCheckResult
 }
@@ -154,17 +177,64 @@ private fun splitVersion(version: String): Pair<List<Int>, List<String>> {
  */
 fun evaluateUpdate(
     currentVersion: String,
-    latest: Pair<String, String>?,
+    latest: ReleaseInfo?,
     channel: UpdateChannel,
 ): UpdateCheckResult {
     if (latest == null) return UpdateCheckResult.Failed
-    val (tag, url) = latest
-    return if (compareVersions(tag, currentVersion) > 0) {
-        UpdateCheckResult.UpdateAvailable(tag.removePrefix("v"), url)
+    return if (compareVersions(latest.tag, currentVersion) > 0) {
+        UpdateCheckResult.UpdateAvailable(
+            latest.tag.removePrefix("v"),
+            latest.url,
+            latest.apkUrl,
+        )
     } else {
-        UpdateCheckResult.UpToDate(currentVersion, channel, tag.removePrefix("v"))
+        UpdateCheckResult.UpToDate(currentVersion, channel, latest.tag.removePrefix("v"))
     }
 }
+
+/**
+ * Downloads [apkUrl] into [cacheDir]/updates/, reporting 0..100 progress (-1 when the server gives
+ * no length). Returns the downloaded file, or null on any failure. The user still confirms the
+ * actual install in the system dialog — nothing installs silently.
+ */
+suspend fun downloadUpdateApk(
+    apkUrl: String,
+    cacheDir: File,
+    onProgress: (Int) -> Unit,
+): File? =
+    withContext(Dispatchers.IO) {
+        runCatching {
+            val dir = File(cacheDir, "updates").apply { mkdirs() }
+            val target = File(dir, "AuroraEQ-update.apk")
+            val connection = URL(apkUrl).openConnection() as HttpURLConnection
+            connection.connectTimeout = 15_000
+            connection.readTimeout = 30_000
+            connection.setRequestProperty("User-Agent", "AuroraEQ-Android")
+            try {
+                if (connection.responseCode != HttpURLConnection.HTTP_OK) return@runCatching null
+                val total = connection.contentLengthLong
+                var downloaded = 0L
+                connection.inputStream.use { input ->
+                    target.outputStream().use { output ->
+                        val buffer = ByteArray(64 * 1024)
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            output.write(buffer, 0, read)
+                            downloaded += read
+                            onProgress(
+                                if (total > 0) (downloaded * 100 / total).toInt() else -1,
+                            )
+                        }
+                    }
+                }
+                if (downloaded == 0L) null else target
+            } finally {
+                connection.disconnect()
+            }
+        }
+            .getOrNull()
+    }
 
 /** User-facing up-to-date line naming the channel and its latest release. */
 fun upToDateMessage(result: UpdateCheckResult.UpToDate): String {
