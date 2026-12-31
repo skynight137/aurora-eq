@@ -83,7 +83,11 @@ fun pickLatestRelease(releases: List<ReleaseInfo>, channel: UpdateChannel): Pair
         ?.let { it.tag to it.url }
 
 sealed interface UpdateCheckResult {
-    data class UpToDate(val currentVersion: String) : UpdateCheckResult
+    data class UpToDate(
+        val currentVersion: String,
+        val channel: UpdateChannel,
+        val latestVersion: String,
+    ) : UpdateCheckResult
 
     data class UpdateAvailable(val latestVersion: String, val releaseUrl: String) :
         UpdateCheckResult
@@ -143,15 +147,32 @@ private fun splitVersion(version: String): Pair<List<Int>, List<String>> {
     return core.split('.').map { it.toIntOrNull() ?: 0 } to prerelease
 }
 
-/** Decides the user-facing result from the installed version and a parsed latest release. */
-fun evaluateUpdate(currentVersion: String, latest: Pair<String, String>?): UpdateCheckResult {
+/**
+ * Decides the user-facing result from the installed version and the newest release on [channel].
+ * UpToDate carries the channel and its latest tag so the message can show the channel took
+ * effect even when the installed build is newer than that channel's latest (no downgrade).
+ */
+fun evaluateUpdate(
+    currentVersion: String,
+    latest: Pair<String, String>?,
+    channel: UpdateChannel,
+): UpdateCheckResult {
     if (latest == null) return UpdateCheckResult.Failed
     val (tag, url) = latest
     return if (compareVersions(tag, currentVersion) > 0) {
         UpdateCheckResult.UpdateAvailable(tag.removePrefix("v"), url)
     } else {
-        UpdateCheckResult.UpToDate(currentVersion)
+        UpdateCheckResult.UpToDate(currentVersion, channel, tag.removePrefix("v"))
     }
+}
+
+/** User-facing up-to-date line naming the channel and its latest release. */
+fun upToDateMessage(result: UpdateCheckResult.UpToDate): String {
+    val channelName = if (result.channel == UpdateChannel.STABLE) "Stable" else "Beta"
+    val newer =
+        if (compareVersions(result.currentVersion, result.latestVersion) > 0) " is newer" else ""
+    return "You're up to date. Latest $channelName is v${result.latestVersion}; " +
+        "installed ${result.currentVersion}$newer."
 }
 
 /** Fetches releases for [channel] and evaluates the newest against [currentVersion]. */
@@ -175,5 +196,5 @@ suspend fun checkForUpdate(currentVersion: String, channel: UpdateChannel): Upda
         }
             .getOrNull()
         if (body == null) UpdateCheckResult.Failed
-        else evaluateUpdate(currentVersion, pickLatestRelease(parseReleases(body), channel))
+        else evaluateUpdate(currentVersion, pickLatestRelease(parseReleases(body), channel), channel)
     }

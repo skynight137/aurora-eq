@@ -52,18 +52,21 @@ class UpdateCheckerTest {
 
         assertEquals(
             UpdateCheckResult.UpdateAvailable("1.1.0", "https://example.com/v1.1.0"),
-            evaluateUpdate("1.0.2", latest),
+            evaluateUpdate("1.0.2", latest, UpdateChannel.STABLE),
         )
         assertEquals(
             UpdateCheckResult.UpdateAvailable("1.1.0", "https://example.com/v1.1.0"),
-            evaluateUpdate("1.1.0-dev.1", latest),
+            evaluateUpdate("1.1.0-dev.1", latest, UpdateChannel.STABLE),
         )
-        assertEquals(UpdateCheckResult.UpToDate("1.1.0"), evaluateUpdate("1.1.0", latest))
         assertEquals(
-            UpdateCheckResult.UpToDate("1.2.0-dev.1"),
-            evaluateUpdate("1.2.0-dev.1", latest),
+            UpdateCheckResult.UpToDate("1.1.0", UpdateChannel.STABLE, "1.1.0"),
+            evaluateUpdate("1.1.0", latest, UpdateChannel.STABLE),
         )
-        assertEquals(UpdateCheckResult.Failed, evaluateUpdate("1.0.2", null))
+        assertEquals(
+            UpdateCheckResult.UpToDate("1.2.0-dev.1", UpdateChannel.BETA, "1.1.0"),
+            evaluateUpdate("1.2.0-dev.1", latest, UpdateChannel.BETA),
+        )
+        assertEquals(UpdateCheckResult.Failed, evaluateUpdate("1.0.2", null, UpdateChannel.STABLE))
     }
 
     private val releasesJson =
@@ -109,7 +112,41 @@ class UpdateCheckerTest {
 
         assertEquals(
             UpdateCheckResult.UpdateAvailable("1.1.0-dev.3", "https://example.com/dev3"),
-            evaluateUpdate("1.1.0-dev.2", picked),
+            evaluateUpdate("1.1.0-dev.2", picked, UpdateChannel.BETA),
+        )
+    }
+
+    @Test
+    fun `up to date message names channel latest when installed is newer`() {
+        val result =
+            evaluateUpdate(
+                "1.1.0-dev.4",
+                "v1.0.2" to "https://example.com/v102",
+                UpdateChannel.STABLE,
+            )
+
+        assertEquals(
+            UpdateCheckResult.UpToDate("1.1.0-dev.4", UpdateChannel.STABLE, "1.0.2"),
+            result,
+        )
+        assertEquals(
+            "You're up to date. Latest Stable is v1.0.2; installed 1.1.0-dev.4 is newer.",
+            upToDateMessage(result as UpdateCheckResult.UpToDate),
+        )
+    }
+
+    @Test
+    fun `up to date message names channel latest when equal`() {
+        val result =
+            evaluateUpdate(
+                "1.1.0-dev.4",
+                "v1.1.0-dev.4" to "https://example.com/dev4",
+                UpdateChannel.BETA,
+            )
+
+        assertEquals(
+            "You're up to date. Latest Beta is v1.1.0-dev.4; installed 1.1.0-dev.4.",
+            upToDateMessage(result as UpdateCheckResult.UpToDate),
         )
     }
 

@@ -40,6 +40,7 @@ import com.auroraeq.app.util.checkForUpdate
 import com.auroraeq.app.util.defaultUpdateChannel
 import com.auroraeq.app.util.loadUpdateChannel
 import com.auroraeq.app.util.saveUpdateChannel
+import com.auroraeq.app.util.upToDateMessage
 import kotlinx.coroutines.launch
 
 @Composable
@@ -214,7 +215,7 @@ fun SettingsScreen(viewModel: EqViewModel) {
                 when (val result = updateResult) {
                     is UpdateCheckResult.UpToDate ->
                         Text(
-                            "You're up to date (${result.currentVersion}).",
+                            upToDateMessage(result),
                             color = GlassColors.Cyan,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
