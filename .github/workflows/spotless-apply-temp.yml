@@ -1,5 +1,6 @@
 name: Spotless apply temp
 on:
+  workflow_dispatch:
   push:
     branches:
       - 'feat/update-channel'
