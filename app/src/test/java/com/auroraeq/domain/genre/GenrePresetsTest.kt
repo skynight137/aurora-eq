@@ -2,6 +2,7 @@ package com.auroraeq.app.domain.genre
 
 import com.auroraeq.app.domain.model.EQ_BAND_COUNT
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -33,5 +34,17 @@ class GenrePresetsTest {
         assertTrue(vocal.bandGainsDb[21] > 3f) // 2.5 kHz presence
         assertTrue(vocal.preampGainDb < 0f)
         assertEquals(0f, genrePresetById("flat")!!.preampGainDb)
+    }
+
+    @Test
+    fun `active genre derived from bands and preamp, manual band edit clears it`() {
+        val jazz = genrePresetById("jazz")!!
+        assertEquals(
+            "jazz",
+            activeGenreId(jazz.bandGainsDb, jazz.bandGainsDb, jazz.preampGainDb),
+        )
+        val edited = jazz.bandGainsDb.toMutableList().also { it[10] += 0.5f }
+        assertNull(activeGenreId(edited, jazz.bandGainsDb, jazz.preampGainDb))
+        assertNull(activeGenreId(jazz.bandGainsDb, jazz.bandGainsDb, jazz.preampGainDb + 1f))
     }
 }

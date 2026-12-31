@@ -62,6 +62,7 @@ class EqViewModel(application: Application) : AndroidViewModel(application) {
 
     val autopilotEnabled: StateFlow<Boolean> = repository.autopilotEnabled
     val autopilotSignal: StateFlow<Boolean> = repository.autopilotSignal
+    val autopilotOffsets: StateFlow<List<Float>> = repository.autopilotOffsetsFlow
 
     fun setAutopilotEnabled(enabled: Boolean) = repository.setAutopilotEnabled(enabled)
 

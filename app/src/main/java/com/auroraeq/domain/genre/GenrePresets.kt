@@ -4,7 +4,7 @@ import com.auroraeq.app.domain.model.EQ_BAND_FREQUENCIES_HZ
 import kotlin.math.log10
 
 /**
- * Built-in genre presets — the main preset menu. Each is a 31-band EQ curve defined by anchor
+ * Built-in genre presets — the EQ menu. Each is a 31-band EQ curve defined by anchor
  * points (frequency Hz to gain dB) interpolated in log-frequency onto [EQ_BAND_FREQUENCIES_HZ], so
  * curves stay smooth and the anchors stay readable/tunable. AutoEq import remains supported for
  * headphone correction, but genre presets are the built-in starting points.
@@ -144,3 +144,20 @@ internal fun interpolateAnchors(anchors: List<Pair<Int, Float>>): List<Float> {
         gain.coerceIn(-12f, 12f)
     }
 }
+
+/**
+ * Id of the genre whose curve the live EQ currently matches exactly (both channels + preamp
+ * compensation), or null. Derived, not stored: a manual band or preamp edit stops matching, so
+ * the active marker clears itself; edits to other stages do not affect it.
+ */
+fun activeGenreId(
+    leftBandsDb: List<Float>,
+    rightBandsDb: List<Float>,
+    preampGainDb: Float,
+    preampEnabled: Boolean = true,
+): String? =
+    GENRE_PRESETS.firstOrNull { genre ->
+        genre.bandGainsDb == leftBandsDb &&
+            genre.bandGainsDb == rightBandsDb &&
+            preampEnabled && genre.preampGainDb == preampGainDb
+    }?.id
