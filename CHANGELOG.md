@@ -1,3 +1,9 @@
+## [1.1.0-dev.6](https://github.com/xi-mobiles/aurora-eq/compare/v1.1.0-dev.5...v1.1.0-dev.6) (2026-12-31)
+
+### Bug Fixes
+
+* **presets:** mark active preset and label AutoEq imports ([7238968](https://github.com/xi-mobiles/aurora-eq/commit/723896874d294950d10f0052cd7890ba1caf7dc0))
+
 ## [1.1.0-dev.5](https://github.com/xi-mobiles/aurora-eq/compare/v1.1.0-dev.4...v1.1.0-dev.5) (2026-12-31)
 
 ### Bug Fixes
