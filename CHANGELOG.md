@@ -1,3 +1,13 @@
+## [1.1.0-dev.9](https://github.com/xi-mobiles/aurora-eq/compare/v1.1.0-dev.8...v1.1.0-dev.9) (2026-12-31)
+
+### Features
+
+* **eq:** genre curves in EQ menu, live autopilot offsets per band ([248e464](https://github.com/xi-mobiles/aurora-eq/commit/248e4649c4e4116d6265c2ad81d4aa0f17a36951))
+
+### Bug Fixes
+
+* **settings:** show install permission status; ktfmt ([389122e](https://github.com/xi-mobiles/aurora-eq/commit/389122ec5f4763959b76948d33a4c38f84aeba7f))
+
 ## [1.1.0-dev.8](https://github.com/xi-mobiles/aurora-eq/compare/v1.1.0-dev.7...v1.1.0-dev.8) (2026-12-31)
 
 ### Features
