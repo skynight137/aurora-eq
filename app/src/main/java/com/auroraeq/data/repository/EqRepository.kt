@@ -15,6 +15,7 @@ import com.auroraeq.app.domain.model.EqChannelState
 import com.auroraeq.app.domain.model.EqLimits
 import com.auroraeq.app.domain.model.EqUiState
 import com.auroraeq.app.domain.model.FilterSlope
+import com.auroraeq.app.domain.model.PRESET_SOURCE_AUTOEQ
 import com.auroraeq.app.domain.model.Preset
 import com.auroraeq.app.domain.model.ShelfState
 import com.auroraeq.app.domain.model.SignalChainState
@@ -94,6 +95,23 @@ class EqRepository(
         MutableStateFlow(presetStore.loadPresets(onError = _errorEvents::tryEmit))
     val presets: StateFlow<List<Preset>> = _presets.asStateFlow()
 
+    /**
+     * Id of the preset last applied — manually, by auto profile, or by automation — persisted so
+     * the Presets list can mark it Active across restarts. Null when none was ever applied or the
+     * active preset was deleted. Manual chain edits after applying do not clear it: it names the
+     * last applied preset, not a claim the live chain still equals it exactly.
+     */
+    private val _activePresetId =
+        MutableStateFlow(
+            presetStore.loadActivePresetId()?.takeIf { id -> _presets.value.any { it.id == id } },
+        )
+    val activePresetId: StateFlow<String?> = _activePresetId.asStateFlow()
+
+    private fun markActivePreset(id: String?) {
+        _activePresetId.value = id
+        presetStore.saveActivePresetId(id)
+    }
+
     // ---- Automatic profiles (playing app -> preset) ----
 
     private val _autoProfileRules =
@@ -140,6 +158,7 @@ class EqRepository(
     fun applyPreset(id: String) {
         val preset = _presets.value.firstOrNull { it.id == id } ?: return
         autoProfileDecider.noteManualApply(id, System.currentTimeMillis())
+        markActivePreset(id)
         updateChain { preset.chain }
     }
 
@@ -152,6 +171,7 @@ class EqRepository(
         val preset =
             _presets.value.firstOrNull { it.name.equals(name.trim(), ignoreCase = true) }
                 ?: return false
+        markActivePreset(preset.id)
         updateChain { preset.chain }
         return true
     }
@@ -181,6 +201,7 @@ class EqRepository(
         synchronized(lock) {
             _presets.update { list -> list.filterNot { it.id == id } }
             presetStore.savePresets(_presets.value)
+            if (_activePresetId.value == id) markActivePreset(null)
         }
 
     /**
@@ -242,6 +263,7 @@ class EqRepository(
                     id = UUID.randomUUID().toString(),
                     name = unique,
                     chain = autoEq.toSignalChain(),
+                    source = PRESET_SOURCE_AUTOEQ,
                 )
             _presets.update { it + preset }
             presetStore.savePresets(_presets.value)
@@ -324,6 +346,7 @@ class EqRepository(
     /** Applies a preset by id; caller must hold [lock] (or accept [applyPreset]'s funnel). */
     private fun applyPresetLocked(id: String) {
         val preset = _presets.value.firstOrNull { it.id == id } ?: return
+        markActivePreset(id)
         updateChain { preset.chain }
     }
 

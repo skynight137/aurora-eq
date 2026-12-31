@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
@@ -43,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.auroraeq.app.domain.autoeq.looksLikeAutoEq
+import com.auroraeq.app.domain.model.PRESET_SOURCE_AUTOEQ
 import com.auroraeq.app.domain.model.Preset
 import com.auroraeq.app.presentation.eq.EqViewModel
 import com.auroraeq.app.presentation.theme.GlassButton
@@ -69,6 +71,7 @@ private const val MAX_IMPORT_FILE_BYTES = 5 * 1024 * 1024
 @Composable
 fun PresetsScreen(viewModel: EqViewModel) {
     val presets by viewModel.presets.collectAsState()
+    val activePresetId by viewModel.activePresetId.collectAsState()
     val context = LocalContext.current
     var showSaveDialog by remember { mutableStateOf(false) }
     var renameTarget by remember { mutableStateOf<Preset?>(null) }
@@ -219,17 +222,41 @@ fun PresetsScreen(viewModel: EqViewModel) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text(
-                            preset.name,
-                            color = GlassColors.TextPrimary,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.weight(1f),
-                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                preset.name,
+                                color = GlassColors.TextPrimary,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            if (preset.id == activePresetId || preset.source != null) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    if (preset.id == activePresetId) {
+                                        Text(
+                                            "● Active",
+                                            color = GlassColors.Cyan,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                        )
+                                    }
+                                    if (preset.source == PRESET_SOURCE_AUTOEQ) {
+                                        Text(
+                                            "AutoEq",
+                                            color = GlassColors.TextSecondary,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                        )
+                                    }
+                                }
+                            }
+                        }
                         IconButton(onClick = { viewModel.applyPreset(preset.id) }) {
                             Icon(
-                                Icons.Filled.PlayArrow,
-                                contentDescription = "Load ${preset.name}",
+                                if (preset.id == activePresetId) Icons.Filled.Check
+                                else Icons.Filled.PlayArrow,
+                                contentDescription =
+                                    if (preset.id == activePresetId) "Active: ${preset.name}"
+                                    else "Load ${preset.name}",
                                 tint = GlassColors.Cyan,
                             )
                         }

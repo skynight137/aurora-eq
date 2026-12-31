@@ -198,4 +198,12 @@ data class Preset(
     val id: String,
     val name: String,
     val chain: SignalChainState,
+    /**
+     * Where the preset came from: [PRESET_SOURCE_AUTOEQ] for AutoEq imports, null for presets
+     * saved in-app or imported from older exports without the field (backward-compatible).
+     */
+    val source: String? = null,
 )
+
+/** [Preset.source] value for presets imported from an AutoEq correction file. */
+const val PRESET_SOURCE_AUTOEQ = "autoeq"
