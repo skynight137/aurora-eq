@@ -1,3 +1,13 @@
+## [1.1.0-dev.7](https://github.com/xi-mobiles/aurora-eq/compare/v1.1.0-dev.6...v1.1.0-dev.7) (2026-12-31)
+
+### Features
+
+* **presets:** built-in genre presets and autopilot EQ ([6fa78bc](https://github.com/xi-mobiles/aurora-eq/commit/6fa78bc81fd438aadf5e7f05f969705e86fa710a))
+
+### Bug Fixes
+
+* **genre:** flat preamp compensation is positive zero ([2f992c2](https://github.com/xi-mobiles/aurora-eq/commit/2f992c2fd3c9fe230d6de223fb2d902532538989))
+
 ## [1.1.0-dev.6](https://github.com/xi-mobiles/aurora-eq/compare/v1.1.0-dev.5...v1.1.0-dev.6) (2026-12-31)
 
 ### Bug Fixes
