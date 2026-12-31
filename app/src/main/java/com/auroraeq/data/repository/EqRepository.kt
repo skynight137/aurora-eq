@@ -25,6 +25,7 @@ import com.auroraeq.app.domain.model.PRESET_SOURCE_AUTOEQ
 import com.auroraeq.app.domain.model.Preset
 import com.auroraeq.app.domain.model.ShelfState
 import com.auroraeq.app.domain.model.SignalChainState
+import com.auroraeq.app.domain.model.chainsEqual
 import com.auroraeq.app.domain.profile.AutoProfileDecider
 import com.auroraeq.app.domain.profile.AutoProfileRules
 import com.auroraeq.app.domain.profile.DetectedApp
@@ -104,8 +105,8 @@ class EqRepository(
     /**
      * Id of the preset last applied — manually, by auto profile, or by automation — persisted so
      * the Presets list can mark it Active across restarts. Null when none was ever applied or the
-     * active preset was deleted. Manual chain edits after applying do not clear it: it names the
-     * last applied preset, not a claim the live chain still equals it exactly.
+     * active preset was deleted, or the user manually changed any band/preamp/stage away from the
+     * applied snapshot (dirty-check, persisted so it also holds across restarts).
      */
     private val _activePresetId =
         MutableStateFlow(
@@ -115,9 +116,28 @@ class EqRepository(
         )
     val activePresetId: StateFlow<String?> = _activePresetId.asStateFlow()
 
-    private fun markActivePreset(id: String?) {
+    private var activeSnapshot: SignalChainState? = presetStore.loadActiveSnapshot()
+
+    init {
+        // Restart dirty-check: persisted chain no longer matches the active snapshot.
+        val snapshot = activeSnapshot
+        if (
+            _activePresetId.value != null &&
+                snapshot != null &&
+                !chainsEqual(_uiState.value.chain, snapshot)
+        ) {
+            _activePresetId.value = null
+            activeSnapshot = null
+            presetStore.saveActivePresetId(null)
+            presetStore.saveActiveSnapshot(null)
+        }
+    }
+
+    private fun markActivePreset(id: String?, snapshot: SignalChainState? = null) {
         _activePresetId.value = id
+        activeSnapshot = snapshot
         presetStore.saveActivePresetId(id)
+        presetStore.saveActiveSnapshot(snapshot)
     }
 
     // ---- Autopilot EQ (adaptive offsets following the live spectrum) ----
@@ -193,18 +213,19 @@ class EqRepository(
     fun applyGenrePreset(genreId: String) {
         val genre = genrePresetById(genreId) ?: return
         autoProfileDecider.noteManualApply(GENRE_ID_PREFIX + genreId, System.currentTimeMillis())
-        markActivePreset(GENRE_ID_PREFIX + genreId)
-        updateChain { chain ->
-            chain.copy(
-                preamp = chain.preamp.copy(enabled = true, gainDb = genre.preampGainDb),
+        val result =
+            _uiState.value.chain.copy(
+                preamp =
+                    _uiState.value.chain.preamp.copy(enabled = true, gainDb = genre.preampGainDb),
                 eq =
-                    chain.eq.copy(
+                    _uiState.value.chain.eq.copy(
                         enabled = true,
-                        left = chain.eq.left.copy(bandGainsDb = genre.bandGainsDb),
-                        right = chain.eq.right.copy(bandGainsDb = genre.bandGainsDb),
+                        left = _uiState.value.chain.eq.left.copy(bandGainsDb = genre.bandGainsDb),
+                        right = _uiState.value.chain.eq.right.copy(bandGainsDb = genre.bandGainsDb),
                     ),
             )
-        }
+        markActivePreset(GENRE_ID_PREFIX + genreId, result)
+        updateChain(fromPreset = true) { result }
     }
 
     // ---- Automatic profiles (playing app -> preset) ----
@@ -253,8 +274,8 @@ class EqRepository(
     fun applyPreset(id: String) {
         val preset = _presets.value.firstOrNull { it.id == id } ?: return
         autoProfileDecider.noteManualApply(id, System.currentTimeMillis())
-        markActivePreset(id)
-        updateChain { preset.chain }
+        markActivePreset(id, preset.chain)
+        updateChain(fromPreset = true) { preset.chain }
     }
 
     /**
@@ -266,8 +287,8 @@ class EqRepository(
         val preset =
             _presets.value.firstOrNull { it.name.equals(name.trim(), ignoreCase = true) }
                 ?: return false
-        markActivePreset(preset.id)
-        updateChain { preset.chain }
+        markActivePreset(preset.id, preset.chain)
+        updateChain(fromPreset = true) { preset.chain }
         return true
     }
 
@@ -441,8 +462,8 @@ class EqRepository(
     /** Applies a preset by id; caller must hold [lock] (or accept [applyPreset]'s funnel). */
     private fun applyPresetLocked(id: String) {
         val preset = _presets.value.firstOrNull { it.id == id } ?: return
-        markActivePreset(id)
-        updateChain { preset.chain }
+        markActivePreset(id, preset.chain)
+        updateChain(fromPreset = true) { preset.chain }
     }
 
     /**
@@ -696,10 +717,19 @@ class EqRepository(
 
     fun resetSpatial() = updateChain { it.copy(spatial = SignalChainState().spatial) }
 
-    private fun updateChain(transform: (SignalChainState) -> SignalChainState) =
+    private fun updateChain(
+        fromPreset: Boolean = false,
+        transform: (SignalChainState) -> SignalChainState,
+    ) =
         synchronized(lock) {
             _uiState.update { it.copy(chain = transform(it.chain)) }
             val newChain = _uiState.value.chain
+            if (!fromPreset && _activePresetId.value != null) {
+                val snapshot = activeSnapshot
+                if (snapshot == null || !chainsEqual(newChain, snapshot)) {
+                    markActivePreset(null)
+                }
+            }
             engineApplyThrottler.request {
                 synchronized(lock) {
                     engine.applyChain(newChain)

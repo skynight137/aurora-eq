@@ -48,7 +48,7 @@ class UpdateCheckerTest {
 
     @Test
     fun `evaluate reports available, up to date, and failed`() {
-        val latest = "v1.1.0" to "https://example.com/v1.1.0"
+        val latest = ReleaseInfo("v1.1.0", "https://example.com/v1.1.0", prerelease = false)
 
         assertEquals(
             UpdateCheckResult.UpdateAvailable("1.1.0", "https://example.com/v1.1.0"),
@@ -95,14 +95,8 @@ class UpdateCheckerTest {
     fun `stable channel hides prereleases, beta picks highest dev`() {
         val releases = parseReleases(releasesJson)
 
-        assertEquals(
-            "v1.0.2" to "https://example.com/v102",
-            pickLatestRelease(releases, UpdateChannel.STABLE),
-        )
-        assertEquals(
-            "v1.1.0-dev.3" to "https://example.com/dev3",
-            pickLatestRelease(releases, UpdateChannel.BETA),
-        )
+        assertEquals("v1.0.2", pickLatestRelease(releases, UpdateChannel.STABLE)?.tag)
+        assertEquals("v1.1.0-dev.3", pickLatestRelease(releases, UpdateChannel.BETA)?.tag)
         assertNull(pickLatestRelease(emptyList(), UpdateChannel.BETA))
     }
 
@@ -121,7 +115,7 @@ class UpdateCheckerTest {
         val result =
             evaluateUpdate(
                 "1.1.0-dev.4",
-                "v1.0.2" to "https://example.com/v102",
+                ReleaseInfo("v1.0.2", "https://example.com/v102", prerelease = false),
                 UpdateChannel.STABLE,
             )
 
@@ -140,13 +134,37 @@ class UpdateCheckerTest {
         val result =
             evaluateUpdate(
                 "1.1.0-dev.4",
-                "v1.1.0-dev.4" to "https://example.com/dev4",
+                ReleaseInfo("v1.1.0-dev.4", "https://example.com/dev4", prerelease = true),
                 UpdateChannel.BETA,
             )
 
         assertEquals(
             "You're up to date. Latest Beta is v1.1.0-dev.4; installed 1.1.0-dev.4.",
             upToDateMessage(result as UpdateCheckResult.UpToDate),
+        )
+    }
+
+    @Test
+    fun `apk asset url parsed and carried into update available`() {
+        val json =
+            """
+            [{"tag_name":"v1.2.0","html_url":"https://example.com/v120","prerelease":false,
+              "assets":[
+                {"name":"AuroraEQ-1.2.0.apk.asc","browser_download_url":"https://example.com/a.asc"},
+                {"name":"AuroraEQ-1.2.0.apk","browser_download_url":"https://example.com/a.apk"}
+              ]}]
+            """
+                .trimIndent()
+
+        val picked = pickLatestRelease(parseReleases(json), UpdateChannel.STABLE)
+        assertEquals("https://example.com/a.apk", picked?.apkUrl)
+        assertEquals(
+            UpdateCheckResult.UpdateAvailable(
+                "1.2.0",
+                "https://example.com/v120",
+                "https://example.com/a.apk",
+            ),
+            evaluateUpdate("1.1.0", picked, UpdateChannel.STABLE),
         )
     }
 
