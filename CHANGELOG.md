@@ -1,3 +1,9 @@
+## [1.1.0-dev.5](https://github.com/xi-mobiles/aurora-eq/compare/v1.1.0-dev.4...v1.1.0-dev.5) (2026-12-31)
+
+### Bug Fixes
+
+* **updates:** name channel and latest in up-to-date message ([50f941b](https://github.com/xi-mobiles/aurora-eq/commit/50f941be8fee1eb0d25f0b782362749cccc55a5b))
+
 ## [1.1.0-dev.4](https://github.com/xi-mobiles/aurora-eq/compare/v1.1.0-dev.3...v1.1.0-dev.4) (2026-12-31)
 
 ### Bug Fixes
