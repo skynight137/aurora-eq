@@ -12,8 +12,8 @@ import org.json.JSONObject
  * Manual update check against the GitHub Releases API — the only network call Aurora EQ ever makes,
  * and only when the user taps "Check for updates" in Settings. Nothing is sent besides the request
  * itself (no account, no identifiers beyond the standard HTTP headers); the response is used solely
- * to compare the newest release on the chosen channel (Stable or Beta) with the installed version. Downloading and installing stay
- * manual on the release page.
+ * to compare the newest release on the chosen channel (Stable or Beta) with the installed version.
+ * Downloading and installing stay manual on the release page.
  */
 const val RELEASES_API_URL =
     "https://api.github.com/repos/skynight137/aurora-eq/releases?per_page=20"
@@ -37,7 +37,9 @@ private const val KEY_CHANNEL = "channel"
 
 fun loadUpdateChannel(context: Context, fallback: UpdateChannel): UpdateChannel {
     val stored =
-        context.getSharedPreferences(UPDATE_PREFS, Context.MODE_PRIVATE).getString(KEY_CHANNEL, null)
+        context
+            .getSharedPreferences(UPDATE_PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_CHANNEL, null)
     return UpdateChannel.entries.firstOrNull { it.name == stored } ?: fallback
 }
 
@@ -52,8 +54,8 @@ fun saveUpdateChannel(context: Context, channel: UpdateChannel) {
 data class ReleaseInfo(val tag: String, val url: String, val prerelease: Boolean)
 
 /**
- * Parses a GitHub releases list body. Drafts and entries without tag/url are dropped. Pure so it
- * is unit-testable without network.
+ * Parses a GitHub releases list body. Drafts and entries without tag/url are dropped. Pure so it is
+ * unit-testable without network.
  */
 fun parseReleases(json: String): List<ReleaseInfo> = runCatching {
     val array = JSONArray(json)
@@ -71,8 +73,8 @@ fun parseReleases(json: String): List<ReleaseInfo> = runCatching {
     .getOrDefault(emptyList())
 
 /**
- * Highest version visible on [channel] as (tag, url), or null when none. Stable hides
- * prereleases; Beta considers everything, so a dev build sees the next dev prerelease.
+ * Highest version visible on [channel] as (tag, url), or null when none. Stable hides prereleases;
+ * Beta considers everything, so a dev build sees the next dev prerelease.
  */
 fun pickLatestRelease(releases: List<ReleaseInfo>, channel: UpdateChannel): Pair<String, String>? =
     releases

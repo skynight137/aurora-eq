@@ -183,8 +183,7 @@ fun SettingsScreen(viewModel: EqViewModel) {
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     GlassButton(
-                        label =
-                            if (updateChannel == UpdateChannel.STABLE) "✓ Stable" else "Stable",
+                        label = if (updateChannel == UpdateChannel.STABLE) "✓ Stable" else "Stable",
                         onClick = {
                             updateChannel = UpdateChannel.STABLE
                             saveUpdateChannel(context, UpdateChannel.STABLE)
