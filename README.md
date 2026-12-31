@@ -80,8 +80,9 @@ Accessibility Service and does not read screen text or collect personal data.
 
 The `INTERNET` permission is used for exactly one thing: when the user taps
 **Check for updates** in Settings, the app queries the GitHub Releases API
-(`api.github.com/repos/skynight137/aurora-eq/releases/latest`) once to compare
-the latest stable version with the installed one. No other feature uses the
+(`api.github.com/repos/skynight137/aurora-eq/releases`) once to compare the
+newest release on the chosen update channel (Stable, or Beta including dev
+prereleases) with the installed one. No other feature uses the
 network, nothing is checked in the background, and no personal data is sent.
 
 Preset JSON files exported through Android's file picker contain audio-stage
@@ -166,7 +167,8 @@ The release pipeline:
 
 The app does not contain an automatic updater. The **Check for updates** action
 in Settings queries the GitHub Releases API once and reports whether a newer
-stable version exists; downloading and installing stay manual on the Aurora EQ
+version exists on the chosen channel (Stable | Beta); downloading and
+installing stay manual on the Aurora EQ
 GitHub Releases page. [Obtainium](https://github.com/ImranR98/Obtainium) users can add
 this repository (`https://github.com/skynight137/aurora-eq`) as a GitHub source;
 release APK assets are named `AuroraEQ-<version>.apk`. `app-release.json` is published metadata for release tooling and

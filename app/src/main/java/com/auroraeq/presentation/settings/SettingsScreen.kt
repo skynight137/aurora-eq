@@ -4,6 +4,7 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -31,10 +32,14 @@ import com.auroraeq.app.presentation.theme.GlassButton
 import com.auroraeq.app.presentation.theme.GlassColors
 import com.auroraeq.app.presentation.theme.GlassPanel
 import com.auroraeq.app.util.AppLog
+import com.auroraeq.app.util.UpdateChannel
 import com.auroraeq.app.util.UpdateCheckResult
 import com.auroraeq.app.util.buildLogShareIntent
 import com.auroraeq.app.util.buildReleasePageIntent
 import com.auroraeq.app.util.checkForUpdate
+import com.auroraeq.app.util.defaultUpdateChannel
+import com.auroraeq.app.util.loadUpdateChannel
+import com.auroraeq.app.util.saveUpdateChannel
 import kotlinx.coroutines.launch
 
 @Composable
@@ -44,6 +49,14 @@ fun SettingsScreen(viewModel: EqViewModel) {
     var showResetDialog by remember { mutableStateOf(false) }
     var updateChecking by remember { mutableStateOf(false) }
     var updateResult by remember { mutableStateOf<UpdateCheckResult?>(null) }
+    var updateChannel by remember {
+        mutableStateOf(
+            loadUpdateChannel(
+                context,
+                defaultUpdateChannel(BuildConfig.VERSION_NAME, BuildConfig.RELEASE_CHANNEL),
+            ),
+        )
+    }
     val scope = rememberCoroutineScope()
 
     Column(
@@ -162,6 +175,30 @@ fun SettingsScreen(viewModel: EqViewModel) {
                     color = GlassColors.TextSecondary,
                     fontSize = 13.sp,
                 )
+                Text(
+                    "Update channel: Stable sees stable releases only; Beta also sees " +
+                        "dev prereleases.",
+                    color = GlassColors.TextSecondary,
+                    fontSize = 13.sp,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    GlassButton(
+                        label = if (updateChannel == UpdateChannel.STABLE) "✓ Stable" else "Stable",
+                        onClick = {
+                            updateChannel = UpdateChannel.STABLE
+                            saveUpdateChannel(context, UpdateChannel.STABLE)
+                            updateResult = null
+                        },
+                    )
+                    GlassButton(
+                        label = if (updateChannel == UpdateChannel.BETA) "✓ Beta" else "Beta",
+                        onClick = {
+                            updateChannel = UpdateChannel.BETA
+                            saveUpdateChannel(context, UpdateChannel.BETA)
+                            updateResult = null
+                        },
+                    )
+                }
                 GlassButton(
                     label = if (updateChecking) "Checking…" else "Check for updates",
                     enabled = !updateChecking,
@@ -169,7 +206,7 @@ fun SettingsScreen(viewModel: EqViewModel) {
                         updateChecking = true
                         updateResult = null
                         scope.launch {
-                            updateResult = checkForUpdate(BuildConfig.VERSION_NAME)
+                            updateResult = checkForUpdate(BuildConfig.VERSION_NAME, updateChannel)
                             updateChecking = false
                         }
                     },
