@@ -1,3 +1,10 @@
+## [1.1.0-dev.4](https://github.com/xi-mobiles/aurora-eq/compare/v1.1.0-dev.3...v1.1.0-dev.4) (2026-12-31)
+
+### Bug Fixes
+
+* **release:** point repository references at xi-mobiles org ([492dbe8](https://github.com/xi-mobiles/aurora-eq/commit/492dbe888fd0ea90870cfd0cbd58fe563bb5502f))
+* **updates:** Stable/Beta channel so dev builds see prereleases ([7375869](https://github.com/xi-mobiles/aurora-eq/commit/7375869fbf76c523349b1dc4415d8298969d4bec))
+
 ## [1.1.0-dev.3](https://github.com/skynight137/aurora-eq/compare/v1.1.0-dev.2...v1.1.0-dev.3) (2026-12-30)
 
 ### Bug Fixes
