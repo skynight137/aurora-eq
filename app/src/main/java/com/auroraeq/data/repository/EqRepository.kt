@@ -130,11 +130,13 @@ class EqRepository(
     val autopilotSignal: StateFlow<Boolean> = _autopilotSignal.asStateFlow()
 
     private var autopilotOffsets: List<Float> = List(31) { 0f }
-    private val spectrumCapture = SpectrumCapture { fft, samplingRate -> onSpectrum(fft, samplingRate) }
+    private val spectrumCapture = SpectrumCapture { fft, samplingRate ->
+        onSpectrum(fft, samplingRate)
+    }
 
     /**
-     * Turns autopilot on/off. On starts Visualizer session 0 capture (needs RECORD_AUDIO granted
-     * by the UI first); off stops capture and reapplies the user's own chain untouched.
+     * Turns autopilot on/off. On starts Visualizer session 0 capture (needs RECORD_AUDIO granted by
+     * the UI first); off stops capture and reapplies the user's own chain untouched.
      */
     fun setAutopilotEnabled(enabled: Boolean) =
         synchronized(lock) {

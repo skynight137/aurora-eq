@@ -29,13 +29,14 @@ const val AUTOPILOT_SILENCE_DB = -70f
 
 /**
  * Per-band energy in dB from a Visualizer FFT capture. Visualizer FFT layout: byte 0 = DC real,
- * byte 1 = Nyquist real, then (real, imaginary) byte pairs per bin. Bin k center frequency is
- * k * sampleRate / captureSize. Each EQ band averages the magnitude of bins within its 1/3-octave
- * span (center / 2^(1/6) .. center * 2^(1/6)); bands with no bin take the nearest bin.
+ * byte 1 = Nyquist real, then (real, imaginary) byte pairs per bin. Bin k center frequency is k *
+ * sampleRate / captureSize. Each EQ band averages the magnitude of bins within its 1/3-octave span
+ * (center / 2^(1/6) .. center * 2^(1/6)); bands with no bin take the nearest bin.
  */
 fun bandEnergiesDb(fft: ByteArray, samplingRateMilliHz: Int): List<Float> {
     val captureSize = fft.size
-    if (captureSize < 4 || samplingRateMilliHz <= 0) return List(EQ_BAND_COUNT) { AUTOPILOT_SILENCE_DB }
+    if (captureSize < 4 || samplingRateMilliHz <= 0)
+        return List(EQ_BAND_COUNT) { AUTOPILOT_SILENCE_DB }
     val sampleRateHz = samplingRateMilliHz / 1000f
     val binCount = captureSize / 2
     val magnitudes =
@@ -88,7 +89,10 @@ fun nextAutopilotOffsets(previous: List<Float>, bandEnergiesDb: List<Float>): Li
         } else {
             val mean = bandEnergiesDb.average().toFloat()
             bandEnergiesDb.map { energy ->
-                ((energy - mean) * RESPONSE).coerceIn(-AUTOPILOT_MAX_OFFSET_DB, AUTOPILOT_MAX_OFFSET_DB)
+                ((energy - mean) * RESPONSE).coerceIn(
+                    -AUTOPILOT_MAX_OFFSET_DB,
+                    AUTOPILOT_MAX_OFFSET_DB,
+                )
             }
         }
     return List(EQ_BAND_COUNT) { i ->
