@@ -1,5 +1,10 @@
 package com.auroraeq.app.presentation.stages
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -12,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
@@ -33,6 +39,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import com.auroraeq.app.domain.autopilot.effectiveBandGainDb
+import com.auroraeq.app.domain.genre.GENRE_PRESETS
+import com.auroraeq.app.domain.genre.activeGenreId
 import com.auroraeq.app.domain.model.EQ_BAND_COUNT
 import com.auroraeq.app.domain.model.EQ_BAND_FREQUENCIES_HZ
 import com.auroraeq.app.presentation.eq.EqViewModel
@@ -62,6 +72,24 @@ private const val BAND_GAIN_SPAN = BAND_GAIN_MAX - BAND_GAIN_MIN
 fun EqScreen(viewModel: EqViewModel) {
     val state by viewModel.uiState.collectAsState()
     val eq = state.chain.eq
+    val autopilotEnabled by viewModel.autopilotEnabled.collectAsState()
+    val autopilotSignal by viewModel.autopilotSignal.collectAsState()
+    val autopilotOffsets by viewModel.autopilotOffsets.collectAsState()
+    val context = LocalContext.current
+    val recordAudioLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                viewModel.setAutopilotEnabled(true)
+            } else {
+                Toast.makeText(
+                        context,
+                        "Autopilot needs microphone permission to read the output spectrum. " +
+                            "No audio is recorded.",
+                        Toast.LENGTH_LONG,
+                    )
+                    .show()
+            }
+        }
 
     StageScreen(
         title = "EQ",
@@ -73,7 +101,7 @@ fun EqScreen(viewModel: EqViewModel) {
         enabled = eq.enabled,
         onEnabledChange = viewModel::setEqEnabled,
         onReset = viewModel::resetEq,
-        scrollable = false,
+        scrollable = true,
     ) {
         var editingLeft by remember { mutableStateOf(true) }
         val listState = rememberLazyListState()
@@ -86,6 +114,73 @@ fun EqScreen(viewModel: EqViewModel) {
                 fontWeight = FontWeight.Medium,
             )
             GlassToggle(checked = eq.linked, onCheckedChange = viewModel::setEqLinked)
+        }
+
+        // Genre curves live here, not in Presets: they only set the EQ bands (plus preamp
+        // compensation), never the other stages. Presets stays full-chain user/AutoEq snapshots.
+        val activeGenre =
+            activeGenreId(
+                eq.left.bandGainsDb,
+                eq.right.bandGainsDb,
+                state.chain.preamp.gainDb,
+                state.chain.preamp.enabled,
+            )
+        Text(
+            "Genre (EQ only)",
+            color = GlassColors.TextSecondary,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium,
+        )
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(GENRE_PRESETS) { genre ->
+                GlassChip(
+                    label = if (activeGenre == genre.id) "● ${genre.name}" else genre.name,
+                    selected = activeGenre == genre.id,
+                    onClick = { viewModel.applyGenrePreset(genre.id) },
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    "Autopilot",
+                    color = GlassColors.TextSecondary,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                )
+                Text(
+                    when {
+                        !autopilotEnabled ->
+                            "Off. On: offsets under each band adapt ±3 dB to the live spectrum."
+                        autopilotSignal -> "Adapting — effective gain and offset under each band."
+                        else -> "On — no spectrum signal yet. Play audio."
+                    },
+                    color = GlassColors.TextSecondary,
+                    fontSize = 11.sp,
+                )
+            }
+            GlassToggle(
+                checked = autopilotEnabled,
+                onCheckedChange = { enabled ->
+                    if (!enabled) {
+                        viewModel.setAutopilotEnabled(false)
+                    } else if (
+                        ContextCompat.checkSelfPermission(
+                            context,
+                            Manifest.permission.RECORD_AUDIO,
+                        ) == PackageManager.PERMISSION_GRANTED
+                    ) {
+                        viewModel.setAutopilotEnabled(true)
+                    } else {
+                        recordAudioLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    }
+                },
+            )
         }
 
         if (!eq.linked) {
@@ -101,23 +196,34 @@ fun EqScreen(viewModel: EqViewModel) {
 
         LazyRow(
             state = listState,
-            modifier = Modifier.fillMaxWidth().height(300.dp),
+            modifier = Modifier.fillMaxWidth().height(260.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             itemsIndexed(EQ_BAND_FREQUENCIES_HZ) { band, freqHz ->
                 val channel = if (eq.linked || editingLeft) eq.left else eq.right
                 val displayedGain = channel.bandGainsDb.getOrElse(band) { 0f }
+                val offset = if (autopilotEnabled) autopilotOffsets.getOrElse(band) { 0f } else 0f
 
                 Column(
                     modifier = Modifier.fillMaxHeight().padding(horizontal = 2.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
-                        formatDb(displayedGain),
+                        formatDb(
+                            if (autopilotEnabled) effectiveBandGainDb(displayedGain, offset)
+                            else displayedGain,
+                        ),
                         color = GlassColors.TextPrimary,
                         fontSize = 9.sp,
                         fontWeight = FontWeight.SemiBold,
                     )
+                    if (autopilotEnabled) {
+                        Text(
+                            (if (offset >= 0f) "+" else "") + "%.1f".format(offset),
+                            color = GlassColors.Cyan,
+                            fontSize = 8.sp,
+                        )
+                    }
                     GlassVerticalSlider(
                         value = (displayedGain - BAND_GAIN_MIN) / BAND_GAIN_SPAN,
                         onValueChange = { fraction ->

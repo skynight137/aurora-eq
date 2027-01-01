@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
@@ -21,6 +22,8 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -40,6 +43,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
+import com.auroraeq.app.domain.autoeq.looksLikeAutoEq
+import com.auroraeq.app.domain.model.PRESET_SOURCE_AUTOEQ
 import com.auroraeq.app.domain.model.Preset
 import com.auroraeq.app.presentation.eq.EqViewModel
 import com.auroraeq.app.presentation.theme.GlassButton
@@ -66,6 +71,7 @@ private const val MAX_IMPORT_FILE_BYTES = 5 * 1024 * 1024
 @Composable
 fun PresetsScreen(viewModel: EqViewModel) {
     val presets by viewModel.presets.collectAsState()
+    val activePresetId by viewModel.activePresetId.collectAsState()
     val context = LocalContext.current
     var showSaveDialog by remember { mutableStateOf(false) }
     var renameTarget by remember { mutableStateOf<Preset?>(null) }
@@ -112,6 +118,28 @@ fun PresetsScreen(viewModel: EqViewModel) {
             if (json.isBlank()) {
                 Toast.makeText(context, "Couldn't read the selected file.", Toast.LENGTH_SHORT)
                     .show()
+                return@rememberLauncherForActivityResult
+            }
+            // AutoEq exports are plain text, not Aurora EQ JSON — route them
+            // to the AutoEq importer, named after the picked file (usually
+            // the headphone model). JSON import stays the default path.
+            if (looksLikeAutoEq(json)) {
+                val name =
+                    displayName(context, uri)
+                        ?.substringBeforeLast('.')
+                        ?.replace(Regex("""(?i)\s*(ParametricEQ|GraphicEQ)\s*$"""), "")
+                        ?.trim()
+                        .orEmpty()
+                        .ifEmpty { "AutoEq preset" }
+                val saved = viewModel.importAutoEqPreset(json, name)
+                if (saved != null) {
+                    Toast.makeText(
+                            context,
+                            "Imported AutoEq preset \"$saved\".",
+                            Toast.LENGTH_SHORT,
+                        )
+                        .show()
+                }
                 return@rememberLauncherForActivityResult
             }
             val count = viewModel.importPresets(json)
@@ -168,7 +196,9 @@ fun PresetsScreen(viewModel: EqViewModel) {
                 "preset, and load it back later. Loading a preset replaces your current " +
                 "settings; it doesn't create a separate mode. Share a single preset, or " +
                 "export/import all of them as a backup file, using the icons above and on " +
-                "each preset below.",
+                "each preset below. The import icon also accepts AutoEq headphone " +
+                "correction files (ParametricEQ or GraphicEQ text), converted onto the " +
+                "31-band EQ with their preamp kept.",
             color = GlassColors.TextSecondary,
             fontSize = 13.sp,
             lineHeight = 18.sp,
@@ -192,17 +222,41 @@ fun PresetsScreen(viewModel: EqViewModel) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text(
-                            preset.name,
-                            color = GlassColors.TextPrimary,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.weight(1f),
-                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                preset.name,
+                                color = GlassColors.TextPrimary,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            if (preset.id == activePresetId || preset.source != null) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    if (preset.id == activePresetId) {
+                                        Text(
+                                            "● Active",
+                                            color = GlassColors.Cyan,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                        )
+                                    }
+                                    if (preset.source == PRESET_SOURCE_AUTOEQ) {
+                                        Text(
+                                            "AutoEq",
+                                            color = GlassColors.TextSecondary,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                        )
+                                    }
+                                }
+                            }
+                        }
                         IconButton(onClick = { viewModel.applyPreset(preset.id) }) {
                             Icon(
-                                Icons.Filled.PlayArrow,
-                                contentDescription = "Load ${preset.name}",
+                                if (preset.id == activePresetId) Icons.Filled.Check
+                                else Icons.Filled.PlayArrow,
+                                contentDescription =
+                                    if (preset.id == activePresetId) "Active: ${preset.name}"
+                                    else "Load ${preset.name}",
                                 tint = GlassColors.Cyan,
                             )
                         }
@@ -237,6 +291,7 @@ fun PresetsScreen(viewModel: EqViewModel) {
                 }
             }
         }
+        AutoProfilesSection(viewModel, presets)
     }
 
     if (showSaveDialog) {
@@ -286,6 +341,16 @@ fun PresetsScreen(viewModel: EqViewModel) {
         )
     }
 }
+
+/** Display name of a picked document, or null when the provider doesn't report one. */
+private fun displayName(context: Context, uri: android.net.Uri): String? = runCatching {
+    context.contentResolver
+        .query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+        ?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0) else null
+        }
+}
+    .getOrNull()
 
 /**
  * Writes [json] (one preset's [com.auroraeq.app.data.store.presetToJson] shape) to this app's
@@ -374,4 +439,139 @@ private fun NamePromptDialog(
             TextButton(onClick = onDismiss) { Text("Cancel") }
         },
     )
+}
+
+/**
+ * Automatic profiles: assign a preset per detected-playing app. "Detected playing" is exactly that
+ * — Android reports the app is playing; whether the session-0 chain reaches that app depends on the
+ * device (see Settings).
+ */
+@Composable
+private fun AutoProfilesSection(viewModel: EqViewModel, presets: List<Preset>) {
+    val rules by viewModel.autoProfileRules.collectAsState()
+    val detectedApps by viewModel.detectedApps.collectAsState()
+    val activePackages by viewModel.activePackages.collectAsState()
+    val appDetectionAccess by viewModel.appDetectionAccess.collectAsState()
+    val context = LocalContext.current
+
+    // Re-check the grant whenever this section (re)appears, e.g. after
+    // returning from the system notification-access settings.
+    androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.refreshProfileWatcher() }
+
+    Text(
+        "Auto profiles",
+        color = GlassColors.TextPrimary,
+        fontSize = 20.sp,
+        fontWeight = FontWeight.Bold,
+    )
+    Text(
+        "Apply a preset automatically when an assigned app starts playing. Apps " +
+            "below are detected " +
+            "playing — that does not prove the EQ reaches that app on this device.",
+        color = GlassColors.TextSecondary,
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
+    )
+
+    GlassPanel(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                "Apps detected playing",
+                color = GlassColors.TextPrimary,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+            if (!appDetectionAccess) {
+                Text(
+                    "App detection needs notification access: Android only exposes " +
+                        "other apps' media sessions to an enabled notification " +
+                        "listener. Aurora EQ reads no notification content — the " +
+                        "listener only unlocks which app is playing.",
+                    color = GlassColors.TextSecondary,
+                    fontSize = 13.sp,
+                )
+                GlassButton(
+                    label = "Grant notification access",
+                    onClick = {
+                        context.startActivity(
+                            Intent(
+                                android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS,
+                            ),
+                        )
+                    },
+                )
+            }
+            if (detectedApps.isEmpty()) {
+                Text(
+                    "No app detected yet. Play something in another app, then come back " +
+                        "here to assign it a preset. Apps without a media session " +
+                        "cannot be detected.",
+                    color = GlassColors.TextSecondary,
+                    fontSize = 13.sp,
+                )
+            } else {
+                detectedApps.forEach { app ->
+                    ProfileAssignRow(
+                        title =
+                            app.label + if (app.packageName in activePackages) " (playing)" else "",
+                        subtitle = app.packageName,
+                        presets = presets,
+                        selectedPresetId = rules.appPresets[app.packageName],
+                        onSelect = { presetId ->
+                            viewModel.setAppProfile(app.packageName, presetId)
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfileAssignRow(
+    title: String,
+    subtitle: String? = null,
+    presets: List<Preset>,
+    selectedPresetId: String?,
+    onSelect: (String?) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val selectedName = presets.firstOrNull { it.id == selectedPresetId }?.name ?: "None"
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, color = GlassColors.TextPrimary, fontSize = 14.sp)
+            if (subtitle != null) {
+                Text(subtitle, color = GlassColors.TextSecondary, fontSize = 11.sp)
+            }
+        }
+        Column {
+            GlassButton(
+                label = "$selectedName ▾",
+                onClick = { expanded = true },
+                enabled = presets.isNotEmpty(),
+            )
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                DropdownMenuItem(
+                    text = { Text("None") },
+                    onClick = {
+                        expanded = false
+                        onSelect(null)
+                    },
+                )
+                presets.forEach { preset ->
+                    DropdownMenuItem(
+                        text = { Text(preset.name) },
+                        onClick = {
+                            expanded = false
+                            onSelect(preset.id)
+                        },
+                    )
+                }
+            }
+        }
+    }
 }

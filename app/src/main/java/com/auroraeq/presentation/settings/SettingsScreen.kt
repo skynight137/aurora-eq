@@ -1,9 +1,13 @@
 package com.auroraeq.app.presentation.settings
 
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,10 +17,12 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -24,20 +30,63 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.auroraeq.app.BuildConfig
 import com.auroraeq.app.presentation.eq.EqViewModel
 import com.auroraeq.app.presentation.theme.GlassButton
 import com.auroraeq.app.presentation.theme.GlassColors
 import com.auroraeq.app.presentation.theme.GlassPanel
 import com.auroraeq.app.util.AppLog
+import com.auroraeq.app.util.UpdateChannel
+import com.auroraeq.app.util.UpdateCheckResult
 import com.auroraeq.app.util.buildLogShareIntent
 import com.auroraeq.app.util.buildReleasePageIntent
+import com.auroraeq.app.util.checkForUpdate
+import com.auroraeq.app.util.defaultUpdateChannel
+import com.auroraeq.app.util.downloadUpdateApk
+import com.auroraeq.app.util.loadUpdateChannel
+import com.auroraeq.app.util.saveUpdateChannel
+import com.auroraeq.app.util.upToDateMessage
+import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(viewModel: EqViewModel) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
     var showResetDialog by remember { mutableStateOf(false) }
+    var updateChecking by remember { mutableStateOf(false) }
+    var updateDownloading by remember { mutableStateOf(false) }
+    var updateDownloadProgress by remember { mutableStateOf(-1) }
+    var updateResult by remember { mutableStateOf<UpdateCheckResult?>(null) }
+    var updateChannel by remember {
+        mutableStateOf(
+            loadUpdateChannel(
+                context,
+                defaultUpdateChannel(BuildConfig.VERSION_NAME, BuildConfig.RELEASE_CHANNEL),
+            ),
+        )
+    }
+    val scope = rememberCoroutineScope()
+    var installAllowed by remember {
+        mutableStateOf(
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+                context.packageManager.canRequestPackageInstalls(),
+        )
+    }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                installAllowed =
+                    Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+                        context.packageManager.canRequestPackageInstalls()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     Column(
         modifier =
@@ -148,28 +197,197 @@ fun SettingsScreen(viewModel: EqViewModel) {
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    "Check the Aurora EQ release page for the latest APK. Updates are installed " +
-                        "manually so Android keeps the install under your control.",
+                    "Installed version ${BuildConfig.VERSION_NAME}. Checking queries the " +
+                        "GitHub Releases API once, only when you tap the button — nothing " +
+                        "else in the app uses the network. Updates are downloaded and " +
+                        "installed manually so Android keeps the install under your control.",
                     color = GlassColors.TextSecondary,
                     fontSize = 13.sp,
                 )
+                Text(
+                    "Update channel: Stable sees stable releases only; Beta also sees " +
+                        "dev prereleases.",
+                    color = GlassColors.TextSecondary,
+                    fontSize = 13.sp,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    GlassButton(
+                        label = if (updateChannel == UpdateChannel.STABLE) "✓ Stable" else "Stable",
+                        onClick = {
+                            updateChannel = UpdateChannel.STABLE
+                            saveUpdateChannel(context, UpdateChannel.STABLE)
+                            updateResult = null
+                        },
+                    )
+                    GlassButton(
+                        label = if (updateChannel == UpdateChannel.BETA) "✓ Beta" else "Beta",
+                        onClick = {
+                            updateChannel = UpdateChannel.BETA
+                            saveUpdateChannel(context, UpdateChannel.BETA)
+                            updateResult = null
+                        },
+                    )
+                }
                 GlassButton(
-                    label = "Check for updates",
+                    label = if (updateChecking) "Checking…" else "Check for updates",
+                    enabled = !updateChecking,
                     onClick = {
-                        try {
-                            context.startActivity(
-                                buildReleasePageIntent(BuildConfig.RELEASE_PAGE_URL),
-                            )
-                        } catch (_: Exception) {
-                            Toast.makeText(
-                                    context,
-                                    "Could not open the Aurora EQ release page.",
-                                    Toast.LENGTH_LONG,
-                                )
-                                .show()
+                        updateChecking = true
+                        updateResult = null
+                        scope.launch {
+                            updateResult = checkForUpdate(BuildConfig.VERSION_NAME, updateChannel)
+                            updateChecking = false
                         }
                     },
                 )
+                Text(
+                    if (installAllowed) {
+                        "Install permission: allowed. When an update is available, a " +
+                            "\"Download & install\" button appears here."
+                    } else {
+                        "Install permission: not allowed yet. Grant it now, or when an " +
+                            "update is available the \"Download & install\" button here " +
+                            "will ask for it."
+                    },
+                    color = GlassColors.TextSecondary,
+                    fontSize = 13.sp,
+                )
+                if (!installAllowed) {
+                    GlassButton(
+                        label = "Grant install permission",
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(
+                                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                        Uri.parse("package:" + context.packageName),
+                                    ),
+                                )
+                            }
+                        },
+                    )
+                }
+                when (val result = updateResult) {
+                    is UpdateCheckResult.UpToDate ->
+                        Text(
+                            upToDateMessage(result),
+                            color = GlassColors.Cyan,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    is UpdateCheckResult.UpdateAvailable -> {
+                        Text(
+                            "Update available: v${result.latestVersion}",
+                            color = GlassColors.Cyan,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        if (result.apkUrl != null) {
+                            GlassButton(
+                                label =
+                                    when {
+                                        updateDownloading && updateDownloadProgress >= 0 ->
+                                            "Downloading… $updateDownloadProgress%"
+                                        updateDownloading -> "Downloading…"
+                                        else -> "Download & install"
+                                    },
+                                enabled = !updateDownloading,
+                                onClick = {
+                                    val apkUrl = result.apkUrl
+                                    updateDownloading = true
+                                    updateDownloadProgress = -1
+                                    scope.launch {
+                                        val file =
+                                            downloadUpdateApk(apkUrl, context.cacheDir) {
+                                                updateDownloadProgress = it
+                                            }
+                                        updateDownloading = false
+                                        if (file == null) {
+                                            Toast.makeText(
+                                                    context,
+                                                    "Update download failed — try again.",
+                                                    Toast.LENGTH_LONG,
+                                                )
+                                                .show()
+                                        } else if (
+                                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                                                !context.packageManager.canRequestPackageInstalls()
+                                        ) {
+                                            Toast.makeText(
+                                                    context,
+                                                    "Allow Aurora EQ to install updates, " +
+                                                        "then tap Download & install again.",
+                                                    Toast.LENGTH_LONG,
+                                                )
+                                                .show()
+                                            runCatching {
+                                                context.startActivity(
+                                                    Intent(
+                                                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                                        Uri.parse("package:" + context.packageName),
+                                                    ),
+                                                )
+                                            }
+                                        } else {
+                                            runCatching {
+                                                val uri =
+                                                    FileProvider.getUriForFile(
+                                                        context,
+                                                        "com.auroraeq.app.fileprovider",
+                                                        file,
+                                                    )
+                                                context.startActivity(
+                                                    Intent(Intent.ACTION_VIEW).apply {
+                                                        setDataAndType(
+                                                            uri,
+                                                            "application/vnd.android.package-archive",
+                                                        )
+                                                        addFlags(
+                                                            Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                                                                Intent.FLAG_ACTIVITY_NEW_TASK,
+                                                        )
+                                                    },
+                                                )
+                                            }
+                                                .onFailure {
+                                                    Toast.makeText(
+                                                            context,
+                                                            "Could not open the installer.",
+                                                            Toast.LENGTH_LONG,
+                                                        )
+                                                        .show()
+                                                }
+                                        }
+                                    }
+                                },
+                            )
+                        }
+                        GlassButton(
+                            label = "Open release page",
+                            onClick = {
+                                try {
+                                    context.startActivity(
+                                        buildReleasePageIntent(result.releaseUrl),
+                                    )
+                                } catch (_: Exception) {
+                                    Toast.makeText(
+                                            context,
+                                            "Could not open the Aurora EQ release page.",
+                                            Toast.LENGTH_LONG,
+                                        )
+                                        .show()
+                                }
+                            },
+                        )
+                    }
+                    UpdateCheckResult.Failed ->
+                        Text(
+                            "Update check failed — check your connection and try again.",
+                            color = GlassColors.Danger,
+                            fontSize = 13.sp,
+                        )
+                    null -> {}
+                }
             }
         }
 

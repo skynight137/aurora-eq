@@ -51,9 +51,20 @@ class EqViewModel(application: Application) : AndroidViewModel(application) {
     // Named full-chain presets (see com.auroraeq.app.domain.model.Preset)
     val presets: StateFlow<List<Preset>> = repository.presets
 
+    /** Id of the last applied preset, for the Active marker in the Presets list. */
+    val activePresetId: StateFlow<String?> = repository.activePresetId
+
     fun saveCurrentAsPreset(name: String) = repository.saveCurrentAsPreset(name)
 
     fun applyPreset(id: String) = repository.applyPreset(id)
+
+    fun applyGenrePreset(genreId: String) = repository.applyGenrePreset(genreId)
+
+    val autopilotEnabled: StateFlow<Boolean> = repository.autopilotEnabled
+    val autopilotSignal: StateFlow<Boolean> = repository.autopilotSignal
+    val autopilotOffsets: StateFlow<List<Float>> = repository.autopilotOffsetsFlow
+
+    fun setAutopilotEnabled(enabled: Boolean) = repository.setAutopilotEnabled(enabled)
 
     fun resetAllProcessing() = repository.resetAllProcessing()
 
@@ -70,6 +81,21 @@ class EqViewModel(application: Application) : AndroidViewModel(application) {
     fun exportAllPresetsJson(): String = repository.exportAllPresetsJson()
 
     fun importPresets(json: String): Int = repository.importPresets(json)
+
+    fun importAutoEqPreset(text: String, name: String): String? =
+        repository.importAutoEqPreset(text, name)
+
+    // Automatic app profiles
+    val autoProfileRules = repository.autoProfileRules
+    val detectedApps = repository.detectedApps
+    val activePackages = repository.activePackages
+    val appDetectionAccess = repository.appDetectionAccess
+
+    fun refreshProfileWatcher() =
+        (getApplication<Application>() as EqApplication).refreshProfileWatcher()
+
+    fun setAppProfile(packageName: String, presetId: String?) =
+        repository.setAppProfile(packageName, presetId)
 
     /**
      * One-shot user-facing error messages (engine/persistence failures) — see
